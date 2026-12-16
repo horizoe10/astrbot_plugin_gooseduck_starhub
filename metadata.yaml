@@ -1,0 +1,14 @@
+name: astrbot_plugin_gooseduck_starhub
+display_name: 鹅鸭星枢 | 鹅鸭杀战绩助手
+short_desc: 鹅鸭杀官方战绩解析，结算卡、新对局自动推送和每日数据日报
+desc: |
+  鹅鸭星枢：鹅鸭杀战绩助手（星枢系列，数据来自 gaggle.fun 官方战绩）。
+  发送对局链接或对局 ID 自动解析成结算卡（地图原画头图、本局MVP、阵营与角色、击杀与地形杀、每轮会议票型）；
+  绑定 Gaggle 账号后查看战绩总览，把新对局自动推送到订阅的群或私聊，每天推送一份数据日报。
+version: "1.2.0"
+author: horizoe10
+repo: https://github.com/horizoe10/astrbot_plugin_gooseduck_starhub
+astrbot_version: ">=4.30.0"
+tags:
+  - 鹅鸭杀
+  - 战绩查询

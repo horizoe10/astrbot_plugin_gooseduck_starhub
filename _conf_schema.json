@@ -1,0 +1,45 @@
+{
+  "output_mode": {
+    "description": "战报输出方式",
+    "type": "string",
+    "options": ["image", "text"],
+    "default": "image",
+    "hint": "image：用本机的 Edge / Chrome 渲染战报卡片，失败时改用 AstrBot 文转图服务，再失败改发文字；text：纯文字"
+  },
+  "auto_parse": {
+    "description": "自动解析对局链接",
+    "type": "bool",
+    "default": true,
+    "hint": "消息里出现 gaggle.fun 对局链接或对局 ID（如 U056161220261327542586）时自动回复战报"
+  },
+  "poll_interval": {
+    "description": "新对局检查间隔（秒）",
+    "type": "int",
+    "default": 120,
+    "hint": "每个被订阅的账号按这个间隔读取一次官方对局列表，最小 60"
+  },
+  "push_window_minutes": {
+    "description": "只推送多久以内结束的对局（分钟）",
+    "type": "int",
+    "default": 360,
+    "hint": "机器人长时间停机后重启时，避免把很早以前的对局一次性推出来"
+  },
+  "daily_report": {
+    "description": "每日推送日报",
+    "type": "bool",
+    "default": true,
+    "hint": "每天到「日报分日时间」时，把前一天的日报推送到订阅了账号的会话。当天没有对局的会话不推送"
+  },
+  "daily_report_hour": {
+    "description": "日报分日时间（点）",
+    "type": "int",
+    "default": 6,
+    "hint": "一天从这个整点开始算到第二天同一时间，凌晨的对局算进前一天的日报，也在这个时间推送。0-23"
+  },
+  "proxy": {
+    "description": "访问 gaggle.fun 的代理",
+    "type": "string",
+    "default": "",
+    "hint": "留空则使用 AstrBot 全局代理（系统设置里的 http_proxy）。例：http://127.0.0.1:7897"
+  }
+}

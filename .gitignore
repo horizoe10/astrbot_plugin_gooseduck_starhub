@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+# research, design samples and a local AstrBot data folder used while developing
+.research/
+samples/
+data/
+fonts/
+# templates/ also holds earlier design samples; the plugin renders only these two
+/templates/*
+!/templates/match_fusion.html
+!/templates/daily_viz.html
