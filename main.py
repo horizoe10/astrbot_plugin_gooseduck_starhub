@@ -5,7 +5,9 @@ from __future__ import annotations
 import asyncio
 import io
 import re
+import secrets
 import shutil
+import sys
 import time
 from types import SimpleNamespace
 from pathlib import Path
@@ -492,6 +494,19 @@ class GgdStatsPlugin(Star):
                                          tip="重新绑定请私聊机器人", cmd="/鹅鸭杀 绑定")
 
     # ================================================================ auto parse + queued pushes
+    @filter.event_message_type(filter.EventMessageType.GROUP_MESSAGE, priority=sys.maxsize)
+    async def pending_mention(self, event: AstrMessageEvent):
+        """Handle a bare mention before AstrBot's empty-mention waiter (maxsize - 1)."""
+        umo = event.unified_msg_origin
+        if not self.store.has_pending(umo) or event.get_platform_name() != "qq_official":
+            return
+        parts = [p for p in event.get_messages() if not (isinstance(p, Comp.Plain) and not p.text.strip())]
+        if len(parts) != 1 or not isinstance(parts[0], Comp.At) or str(parts[0].qq) != str(event.get_self_id()):
+            return
+        logger.info("[ggd] 收到单独 @，检查本群待补发战绩")
+        if await self._flush_pending(event):
+            event.stop_event()
+
     @filter.event_message_type(filter.EventMessageType.ALL)
     async def on_message(self, event: AstrMessageEvent):
         umo = event.unified_msg_origin
@@ -513,9 +528,10 @@ class GgdStatsPlugin(Star):
         if match_ids:
             yield await self._match_reply(event, match_ids[0], "", set(self.store.subscribed(umo)))
 
-    async def _flush_pending(self, event: AstrMessageEvent) -> None:
+    async def _flush_pending(self, event: AstrMessageEvent) -> bool:
         """Deliver queued pushes as replies to this message (QQ allows replies where proactive sends fail)."""
         umo = event.unified_msg_origin
+        handled = False
         for _ in range(FLUSH_PER_MESSAGE):
             items = self.store.take_pending(umo, 1)
             if not items:
@@ -531,13 +547,18 @@ class GgdStatsPlugin(Star):
                         raise GaggleError("对局详情暂不可用")
                     components = await self._match_components(raw, set(), umo)
                 if components:
-                    await event.send(self._chain(components))
+                    handled = True
+                    if event.get_platform_name() == "qq_official" and not event.is_private_chat():
+                        await self._send_push(umo, components, key, reply=event)
+                    else:
+                        await event.send(self._chain(components))
                 self.store.mark_pushed(umo, key)
             except Exception as exc:
                 logger.warning(f"[ggd] 补发 {key} 到 {umo} 失败：{exc}")
                 self.store.queue(umo, key, uids)
                 break
         self.store.save()
+        return handled
 
     # ================================================================ polling
     async def _poll_loop(self) -> None:
@@ -665,8 +686,8 @@ class GgdStatsPlugin(Star):
             elif scene and scene != "group" and umo in known:
                 known.remove(umo)
 
-    async def _send_push(self, umo: str, components: list, key: str) -> None:
-        """Only confirmed QQ groups use the SDK directly. Replies stay on event.send."""
+    async def _send_push(self, umo: str, components: list, key: str, *, reply=None) -> None:
+        """Require a receipt on QQ groups. Only replies use the current inbound message ID."""
         platform_id, message_type, session_id = (umo.split(":", 2) + ["", ""])[:3]
         platform = self.context.get_platform_inst(platform_id)
         if message_type == "GroupMessage" and platform and platform.meta().name == "qq_official":
@@ -676,7 +697,7 @@ class GgdStatsPlugin(Star):
             if not scene and umo not in known:
                 raise RuntimeError("等待群消息确认 QQ 会话类型")
             if scene == "group" or (not scene and umo in known):
-                if not getattr(platform, "_allow_group_proactive_send", True):
+                if reply is None and not getattr(platform, "_allow_group_proactive_send", True):
                     raise RuntimeError("适配器已关闭群主动推送")
                 client = platform.client
                 image = next((c for c in components if isinstance(c, Comp.Image)), None)
@@ -689,16 +710,25 @@ class GgdStatsPlugin(Star):
                     payload = {"msg_type": 7, "media": media}
                 else:
                     payload = {"msg_type": 0, "content": "".join(c.text for c in components)}
+                mode = "回复补发" if reply is not None else "主动发送"
+                if reply is not None:
+                    msg_id = reply.message_obj.message_id
+                    if not msg_id or reply.unified_msg_origin != umo:
+                        raise RuntimeError("缺少本群消息 ID")
+                    payload.update(msg_id=msg_id, msg_seq=1 + secrets.randbelow(10000))
                 try:
                     result = await client.api.post_group_message(group_openid=group, **payload)
                 except Exception as exc:
-                    logger.warning(f"[ggd] QQ 群主动发送 {key} 被拒或异常，code={getattr(exc, 'code', None)}")
+                    logger.warning(f"[ggd] QQ 群{mode} {key} 被拒或异常，code={getattr(exc, 'code', None)}")
                     raise
                 receipt = result.get("id") if isinstance(result, dict) else getattr(result, "id", None)
                 if not receipt:
-                    raise RuntimeError("QQ 群主动发送未返回消息 ID")
-                logger.info(f"[ggd] QQ 群主动发送 {key} 成功，回执尾号 {str(receipt)[-6:]}")
+                    raise RuntimeError(f"QQ 群{mode}未返回消息 ID")
+                logger.info(f"[ggd] QQ 群{mode} {key} 成功，回执尾号 {str(receipt)[-6:]}")
                 return
+        if reply is not None:
+            await reply.send(self._chain(components))
+            return
         if not await self.context.send_message(umo, self._chain(components)):
             raise RuntimeError("找不到该会话所在的平台")
 
