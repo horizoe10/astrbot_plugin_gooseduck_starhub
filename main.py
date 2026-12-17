@@ -537,10 +537,8 @@ class GgdStatsPlugin(Star):
                 ended = m.get("endAt") or m.get("startAt") or 0
                 if m["matchId"] in seen or m.get("role") == gd.SPECTATOR_ROLE or now_ms - ended > window_ms:
                     continue
-                entry = new.setdefault(m["matchId"], {"file_name": m.get("fileName", ""), "start": ended, "uids": set(),
-                                                      "accuracy": {}})
+                entry = new.setdefault(m["matchId"], {"file_name": m.get("fileName", ""), "start": ended, "uids": set()})
                 entry["uids"].add(uid)
-                entry["accuracy"][uid] = m.get("votingAccuracy")
             acc["seen"] = list(dict.fromkeys([m["matchId"] for m in matches] + acc.get("seen", [])))[:SEEN_LIMIT]
         self.store.save()
         for match_id, entry in sorted(new.items(), key=lambda item: item[1]["start"]):
@@ -559,7 +557,7 @@ class GgdStatsPlugin(Star):
                 acc = self.store.accounts.get(uid) or {}
                 acc["seen"] = [m for m in acc.get("seen", []) if m != match_id]
             return
-        self.store.add_records(match_id, match_records(parse_match(raw), entry["uids"], entry["accuracy"]))
+        self.store.add_records(match_id, match_records(parse_match(raw)))
         for umo, uids in self.store.sessions_for(entry["uids"]).items():
             if self.store.was_pushed(umo, match_id):
                 continue

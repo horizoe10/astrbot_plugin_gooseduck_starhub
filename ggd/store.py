@@ -110,6 +110,6 @@ class Store:
             del self.data["records"][mid]
 
     def records_for(self, uids: set[str], start_ms: int, end_ms: int) -> list[dict]:
-        """Records of these players in matches that started inside [start_ms, end_ms)."""
-        return [r for recs in self.data["records"].values() for uid, r in recs.items()
-                if uid in uids and start_ms <= r["start_at"] < end_ms]
+        """Records of everyone in the matches that started inside [start_ms, end_ms) and had one of these players."""
+        return [r for recs in self.data["records"].values() if uids & set(recs)
+                for r in recs.values() if start_ms <= r["start_at"] < end_ms]

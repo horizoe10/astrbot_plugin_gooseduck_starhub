@@ -11,24 +11,38 @@ from .match import WEEKDAYS, duration, local_time
 FACTIONS = [(gd.GOOSE, "goose"), (gd.DUCK, "duck"), (gd.NEUTRAL, "neutral")]
 
 
-def match_records(view: dict, uids, accuracy: dict | None = None) -> list[dict]:
-    """One record per bound player in a parsed match: what the daily report is built from.
+def _votes_cast(view: dict) -> Counter:
+    """How many times each player voted for someone (skips not counted) across the match's meetings."""
+    cast = Counter()
+    for rnd in view["rounds"]:
+        meeting = rnd["meeting"]
+        for vote in meeting["votes"] if meeting else []:
+            if vote["target"]:
+                cast.update(voter["uid"] for voter in vote["voters"])
+    return cast
 
-    accuracy maps uid to the votingAccuracy that the official match list reports for that player.
-    """
-    accuracy = accuracy or {}
+
+def match_records(view: dict, uids=None) -> list[dict]:
+    """One record per player in a parsed match (only these uids when given): what the daily report is built from.
+
+    Groups play in their own lobbies, so the plugin keeps everyone in the match. A goose's voting accuracy is its
+    correct votes out of the votes it cast for a player; other factions have none."""
+    cast = _votes_cast(view)
     records = []
     for team in view["teams"]:
         for p in team["players"]:
-            if p["uid"] not in uids:
+            if uids is not None and p["uid"] not in uids:
                 continue
+            accuracy = None
+            if p["faction"] == gd.GOOSE and cast[p["uid"]]:
+                accuracy = min(100, round(100 * p["correct_votes"] / cast[p["uid"]]))
             records.append({
                 "uid": p["uid"], "nickname": p["nickname"],
                 "match_id": view["match_id"], "start_at": view["start_at"], "end_at": view["end_at"],
                 "map": view["map_id"], "mode": view["mode_id"], "players": view["player_count"],
                 "winning_faction": view["winning_faction"], "winner_short": view["winner_short"],
                 "role": p["role_id"], "faction": p["faction"], "win": p["win"], "kills": p["kills"],
-                "correct_votes": p["correct_votes"], "voting_accuracy": accuracy.get(p["uid"]),
+                "correct_votes": p["correct_votes"], "voting_accuracy": accuracy,
                 "status": p["status"], "death_round": p["death_round"], "tags": p["tags"],
             })
     return records
@@ -205,9 +219,10 @@ def build_daily(records: list[dict], day_start_ms: int) -> dict:
 
 def daily_text(daily: dict) -> str:
     """The daily report as chat text, sent when the card cannot be rendered."""
+    side_wins = Counter(m["winning_faction"] for m in daily["matches"])
     lines = [f"📰 鹅鸭杀日报 {daily['date_cn']} {daily['weekday']}",
-             f"{daily['match_count']}场｜群友胜率{daily['win_rate']}%（{daily['wins']}胜{daily['losses']}负）｜"
-             f"击杀{daily['kills']}｜{daily['play_time']}"]
+             f"{daily['match_count']}场（鹅胜{side_wins[gd.GOOSE]} 鸭胜{side_wins[gd.DUCK]} 中立{side_wins[gd.NEUTRAL]}）｜"
+             f"{len(daily['players'])}名玩家｜击杀{daily['kills']}｜{daily['play_time']}"]
     if daily["awards"]:
         lines.append("")
         lines.extend(f"🏅 {a['title']}：{a['player']['nickname']}（{a['value']}）" for a in daily["awards"])

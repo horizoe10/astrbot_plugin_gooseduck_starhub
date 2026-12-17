@@ -8,7 +8,7 @@
 
 AstrBot 插件 · 星枢系列
 
-![version](https://img.shields.io/badge/version-1.2.0-FFD23F)
+![version](https://img.shields.io/badge/version-1.2.1-FFD23F)
 ![AstrBot](https://img.shields.io/badge/AstrBot-%E2%89%A54.30-0AC8B9)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776AB)
 ![data](https://img.shields.io/badge/data-gaggle.fun-6FD3FF)
@@ -27,7 +27,7 @@ AstrBot 插件 · 星枢系列
     <td width="20%" align="center" valign="top"><b>鸭阵营胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-duck-v120.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-duck-v120.jpg" width="155" alt="鸭阵营胜利"></a></td>
     <td width="20%" align="center" valign="top"><b>恋人胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-lovers-v120.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-lovers-v120.jpg" width="155" alt="恋人胜利"></a></td>
     <td width="20%" align="center" valign="top"><b>秃鹫胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-vulture-v120.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-vulture-v120.jpg" width="155" alt="秃鹫胜利"></a></td>
-    <td width="20%" align="center" valign="top"><b>每日日报</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-v120.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-v120.jpg" width="155" alt="每日日报"></a></td>
+    <td width="20%" align="center" valign="top"><b>每日日报</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-v121.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-v121.jpg" width="155" alt="每日日报"></a></td>
   </tr>
   <tr>
     <td colspan="3" align="center" valign="top"><b>玩家卡 · MVP 金框 · 任务之星 · 地形杀结局</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-players-v120.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-players-v120.jpg" width="420" alt="玩家卡"></a></td>
@@ -35,7 +35,7 @@ AstrBot 插件 · 星枢系列
   </tr>
 </table>
 
-> 点击图片查看大图。鹅阵营胜利来自公开对局 U056161220261453406317，鸭胜、恋人和秃鹫是把另一场公开对局改写成对应胜方的演示，日报为演示数据。
+> 点击图片查看大图。鹅阵营胜利来自公开对局 U056161220261453406317，鸭胜、恋人和秃鹫是把另一场公开对局改写成对应胜方的演示。日报用两场公开对局加 14 场模拟对局演示。
 
 ## ✨ 功能
 
@@ -130,8 +130,8 @@ flowchart LR
 
 | 模块 | 内容 |
 |---|---|
-| 🗂️ 页眉 | 当天最常玩地图的原画、今日MVP、对局数、群友胜率、击杀、游戏时长 |
-| 📊 逐局战况 | 每局一根柱子（高度是时长，颜色是胜方），每人一行角色格，实心为胜，金点表示有高光 |
+| 🗂️ 页眉 | 当天最常玩地图的原画、今日MVP、对局数和各阵营胜场、参与玩家、击杀、游戏时长 |
+| 📊 逐局战况 | 每局一根柱子（高度是时长，颜色是胜方），房间里每名玩家一行角色格，实心为胜，金点表示有高光 |
 | 🏆 群友战绩 | 胜率条、阵营场次分段条、击杀、投票准确率、存活率 |
 | 🎖️ 今日奖项 | 今日MVP · 刀王 · 连胜王 · 神投手 · 苟王 · 最冤 |
 | 🍩 阵营胜率 | 鹅、鸭、中立三个环形图 |
@@ -139,7 +139,7 @@ flowchart LR
 | 🗺️ 地图 | 地图原画缩略图和对局数条形图 |
 | ✨ 高光时刻 | 刀王、贼喊捉贼、冤投、首刀，最多 10 条 |
 
-一天从「日报分日时间」算到第二天同一时间，凌晨的对局算进前一天。投票准确率取自官方对局列表。机器人在到点后停机超过 12 小时的那天不再补推。
+日报统计的是订阅账号所在房间里的全部玩家，群房里的群友不用每人都绑定账号。一天从「日报分日时间」算到第二天同一时间，凌晨的对局算进前一天。投票准确率只算鹅阵营，是正确投票数占投给玩家的票数（弃票不算）的比例。机器人在到点后停机超过 12 小时的那天不再补推。
 
 ## 🔔 推送机制
 
@@ -236,7 +236,7 @@ logo.png              插件 LOGO
 - 🔥 地形杀只用马拉德庄园楼上的地狱火验证过，其他地图的事件格式按同样规则解析
 - 🧪 中立、恋人、决斗呆呆鸟的胜负规则来自官网前端代码，还没有真实对局验证
 - 🎭 技能事件只验证过网红的死亡警告，其余事件用官方事件名显示
-- 📒 日报只统计订阅后机器人自动检查到的对局，绑定之前的对局和手动查询的对局不计入
+- 📒 日报只统计订阅后机器人自动检查到的对局，绑定之前的对局和手动查询的对局不计入。订阅账号都没参加的对局也不计入
 - 🗂️ 对局详情官方只保留一年
 - 🆕 游戏新增角色后需要重新生成 `ggd/gamedata.json`，否则新角色显示英文名
 
