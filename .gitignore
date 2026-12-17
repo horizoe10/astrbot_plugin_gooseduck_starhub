@@ -4,8 +4,15 @@ __pycache__/
 .research/
 samples/
 data/
-fonts/
-# templates/ also holds earlier design samples; the plugin renders only these two
+/fonts/
+# templates/ also holds earlier design samples; the plugin renders the production files
 /templates/*
 !/templates/match_fusion.html
 !/templates/daily_viz.html
+
+!/templates/base.html
+!/templates/commands.html
+!/templates/base.css
+!/templates/match.css
+!/templates/daily.css
+!/templates/cards.css

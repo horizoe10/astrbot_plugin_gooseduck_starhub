@@ -9,6 +9,8 @@ from __future__ import annotations
 import asyncio
 import base64
 import io
+import math
+import random
 import time
 from pathlib import Path
 
@@ -16,6 +18,7 @@ import jinja2
 from PIL import Image
 
 from . import gamedata as gd
+from .cards import COVERS, NOTICES
 
 BROWSER_CHANNELS = ["msedge", "chrome", None]  # None: Playwright's bundled Chromium
 CARD_WIDTH = 800
@@ -31,13 +34,31 @@ def _data_uri(data: bytes, mime: str) -> str:
     return f"data:{mime};base64," + base64.b64encode(data).decode()
 
 
+def _dust(seed, count, height):
+    rng = random.Random(seed)
+    return ", ".join(
+        f"{rng.randrange(800)}px {rng.randrange(height)}px {rng.randrange(3)}px "
+        f"{rng.choice([0, 0, .5, 1])}px rgb(var(--dust) / {rng.uniform(.14, .82):.2f})"
+        for _ in range(count)
+    )
+
+
+def _stroke(radius, color, points):
+    return ", ".join(
+        f"{radius*math.cos(math.tau*i/points):.3f}em {radius*math.sin(math.tau*i/points):.3f}em 0 {color}"
+        for i in range(points)
+    )
+
+
 class CardRenderer:
     def __init__(self, plugin_dir: Path, icon_cache_dir: Path, out_dir: Path):
         self.assets = plugin_dir / "assets"
         self.icon_dirs = [self.assets / "roles", icon_cache_dir]
         self.out_dir = out_dir
         self.out_dir.mkdir(parents=True, exist_ok=True)
-        self.env = jinja2.Environment(loader=jinja2.FileSystemLoader(plugin_dir / "templates"), autoescape=True)
+        self.env = jinja2.Environment(loader=jinja2.FileSystemLoader(plugin_dir / "templates"), autoescape=True,
+                                      trim_blocks=True, lstrip_blocks=True)
+        self.env.globals.update(logo=self._file_uri(plugin_dir / "logo.png"), dust=_dust, stroke=_stroke)
         self.fonts_css = self._fonts_css()
         self.ui = {key: self._file_uri(self.assets / "ui" / f"{name}.png") for key, name in UI_ICONS.items()}
         self.ui["modes"] = {path.name: self._file_uri(path) for path in (self.assets / "ui").glob("mode-*.png")}
@@ -57,6 +78,8 @@ class CardRenderer:
         rules = []
         for path in sorted((self.assets / "fonts").glob("*.woff2")):
             stem, weight = path.stem.rsplit("-", 1)
+            if stem == "Nunito":
+                weight = "200 1000"
             family = "".join(f" {c}" if c.isupper() and i else c for i, c in enumerate(stem))
             rules.append(f"@font-face{{font-family:'{family}';font-weight:{weight};font-display:block;"
                          f"src:url({_data_uri(path.read_bytes(), 'font/woff2')}) format('woff2');}}")
@@ -87,7 +110,31 @@ class CardRenderer:
         return self._posters[(map_id, width)]
 
     def html(self, template: str, **context) -> str:
+        if template == "match_fusion":
+            context["v"] = context["view"]
+        elif template == "daily_viz":
+            context["d"] = context["daily"]
         return self.env.get_template(f"{template}.html").render(fonts_css=self.fonts_css, **context)
+
+    def command_context(self, kind, **values):
+        if kind in COVERS:
+            title, art, command = COVERS[kind]
+            if kind == "stats":
+                command += " " + values["accounts"][0]["alias"]
+            values.update(title=title, art=art, command_text=command)
+        else:
+            label, title, art, focus, color = NOTICES[kind]
+            values.update(key=kind, label=label, title=title, art=art, focus=focus, color=color)
+        posters = {art: self._file_uri(self.assets / "ui/investigation.png") if art == "investigation"
+                   else self.poster(art, 1600)}
+        roles = {1, 2, 3, 20, 29, 61}
+        if kind == "help":
+            posters[13] = self.poster(13, 1000)
+        if kind == "stats":
+            for match in values["stats"]["recent"]:
+                posters[match["map_id"]] = self.poster(match["map_id"], 240)
+                roles.add(match["role_id"])
+        return dict(kind=kind, posters=posters, icons=self.icons(roles), ui=self.ui, **values)
 
     # ------------------------------------------------------------ browser
     async def _ensure_browser(self):
@@ -111,7 +158,7 @@ class CardRenderer:
         """The page as a full-height JPEG in out_dir. Renders one card at a time."""
         async with self._lock:
             browser = await self._ensure_browser()
-            page = await browser.new_page(viewport={"width": CARD_WIDTH, "height": 600}, device_scale_factor=PIXEL_RATIO)
+            page = await browser.new_page(viewport={"width": CARD_WIDTH, "height": 100}, device_scale_factor=PIXEL_RATIO)
             try:
                 page.set_default_timeout(RENDER_TIMEOUT_MS)
                 await page.set_content(html, wait_until="load")

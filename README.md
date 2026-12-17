@@ -8,7 +8,7 @@
 
 AstrBot 插件 · 星枢系列
 
-![version](https://img.shields.io/badge/version-1.3.0-FFD23F)
+![version](https://img.shields.io/badge/version-1.5.0-FFD23F)
 ![AstrBot](https://img.shields.io/badge/AstrBot-%E2%89%A54.30-0AC8B9)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776AB)
 ![data](https://img.shields.io/badge/data-gaggle.fun-6FD3FF)
@@ -23,23 +23,21 @@ AstrBot 插件 · 星枢系列
 
 <table>
   <tr>
-    <td width="20%" align="center" valign="top"><b>鹅阵营胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-goose-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-goose-v130.jpg" width="155" alt="鹅阵营胜利"></a></td>
-    <td width="20%" align="center" valign="top"><b>鸭阵营胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-duck-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-duck-v130.jpg" width="155" alt="鸭阵营胜利"></a></td>
-    <td width="20%" align="center" valign="top"><b>恋人胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-lovers-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-lovers-v130.jpg" width="155" alt="恋人胜利"></a></td>
-    <td width="20%" align="center" valign="top"><b>秃鹫胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-vulture-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-vulture-v130.jpg" width="155" alt="秃鹫胜利"></a></td>
-    <td width="20%" align="center" valign="top"><b>每日日报</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-v130.jpg" width="155" alt="每日日报"></a></td>
+    <td align="center" valign="top"><b>鹅阵营胜利</b><br><a href="docs/preview/match-goose-v150.jpg"><img src="docs/preview/match-goose-v150.jpg" width="155" alt="鹅阵营胜利"></a></td>
+    <td align="center" valign="top"><b>鸭阵营胜利</b><br><a href="docs/preview/match-duck-v150.jpg"><img src="docs/preview/match-duck-v150.jpg" width="155" alt="鸭阵营胜利"></a></td>
+    <td align="center" valign="top"><b>恋人胜利</b><br><a href="docs/preview/match-lovers-v150.jpg"><img src="docs/preview/match-lovers-v150.jpg" width="155" alt="恋人胜利"></a></td>
+    <td align="center" valign="top"><b>秃鹫胜利</b><br><a href="docs/preview/match-vulture-v150.jpg"><img src="docs/preview/match-vulture-v150.jpg" width="155" alt="秃鹫胜利"></a></td>
+    <td align="center" valign="top"><b>每日战报</b><br><a href="docs/preview/daily-v150.jpg"><img src="docs/preview/daily-v150.jpg" width="155" alt="每日战报"></a></td>
   </tr>
   <tr>
-    <td colspan="3" align="center" valign="top"><b>玩家卡 · MVP 金框 · 任务之星 · 地形杀结局</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-players-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-players-v130.jpg" width="420" alt="玩家卡"></a></td>
-    <td colspan="2" align="center" valign="top"><b>投票记录 · 拉铃喇叭 · 技能事件 · 出局结果</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-rounds-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-rounds-v130.jpg" width="300" alt="投票记录"></a></td>
-  </tr>
-  <tr>
-    <td colspan="3" align="center" valign="top"><b>本局MVP · 获奖感言 · 高光标签</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-mvp-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-mvp-v130.jpg" width="420" alt="本局MVP"></a></td>
-    <td colspan="2" align="center" valign="top"><b>今日奖项 · 前三名领奖台</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-awards-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-awards-v130.jpg" width="300" alt="今日奖项"></a></td>
+    <td align="center" valign="top"><b>指令手册</b><br><a href="docs/preview/help-v150.jpg"><img src="docs/preview/help-v150.jpg" width="155" alt="指令手册"></a></td>
+    <td align="center" valign="top"><b>个人战绩</b><br><a href="docs/preview/stats-v150.jpg"><img src="docs/preview/stats-v150.jpg" width="155" alt="个人战绩"></a></td>
+    <td align="center" valign="top"><b>账号列表</b><br><a href="docs/preview/accounts-v150.jpg"><img src="docs/preview/accounts-v150.jpg" width="155" alt="账号列表"></a></td>
+    <td align="center" valign="top"><b>绑定指南</b><br><a href="docs/preview/binding-v150.jpg"><img src="docs/preview/binding-v150.jpg" width="155" alt="绑定指南"></a></td>
   </tr>
 </table>
 
-> 点击图片查看大图。鹅阵营胜利来自公开对局 U056161220261453406317，鸭胜、恋人和秃鹫是把另一场公开对局改写成对应胜方的演示。日报用两场公开对局加 14 场模拟对局演示。
+> 点击卡片可查看大图。鹅胜示例来自公开对局 U056161220261453406317，其他胜方来自模拟结局。日报和最近战绩使用公开对局与模拟数据，账号和累计统计为演示数据。
 
 ## ✨ 功能
 
@@ -53,6 +51,8 @@ AstrBot 插件 · 星枢系列
 | 📣 | 每轮发起会议的人带小喇叭，区分拉铃和报告 | 🔍 | 群里发对局链接或对局 ID 自动解析 |
 | ⭐ | 全场任务最多的玩家带小星星 | 🧾 | 渲染失败时自动改发文字战报 |
 | 🗳️ | 每轮票型、技能事件（如网红死亡警告）、出局结果和冤案判定 | | |
+
+图片模式下，账号绑定、订阅、退订、解绑、登录失效和空日报会显示短卡。私聊令牌绑定指南附带可复制的文字说明。
 
 ## ⌨️ 指令
 
@@ -116,7 +116,6 @@ MVP 卡下方有一句获奖感言，按 MVP 的角色从预设文案里选。73
 
 卡片底色跟着胜方走，中立角色按官方图标外环色各有一套配色。
 
-<a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/themes-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/themes-v130.jpg" alt="15 种胜方配色"></a>
 
 | 胜方 | 色调 | 胜方 | 色调 |
 |---|---|---|---|
@@ -143,7 +142,7 @@ MVP 卡下方有一句获奖感言，按 MVP 的角色从预设文案里选。73
 
 ```mermaid
 flowchart LR
-  P[🔔 订阅账号的新对局] --> R[📒 记录每名绑定玩家的数据<br/>保留 8 天]
+  P[🔔 订阅账号的新对局] --> R[📒 记录对局内所有玩家的数据<br/>保留 8 天]
   R --> T{到了推送时间<br/>默认 0 点整}
   T -->|有对局| S[📰 推送前一天的日报]
   T -->|没有对局| Z[不推送]
@@ -152,14 +151,14 @@ flowchart LR
 
 | 模块 | 内容 |
 |---|---|
-| 🗂️ 页眉 | 当天最常玩地图的原画、今日MVP、对局数和各阵营胜场、参与玩家、击杀、游戏时长 |
-| 🎖️ 今日奖项 | 今日MVP 独占通栏主视觉卡，其余奖项双栏排布（奇数项自动通栏），每项最多 3 人 |
+| 🗂️ 页眉 | 当天最常玩地图的原画、对局数和各阵营胜场、参与玩家、击杀、游戏时长 |
+| 🎖️ 今日奖项 | 左侧为今日 MVP，右侧单项奖按成绩排名，每项最多 3 人 |
 | 🍩 阵营胜率 | 鹅、鸭、中立三个环形图 |
 | ⏰ 开黑时段 | 按小时的对局数柱状图，最忙的时段标金色 |
 | 🗺️ 地图 | 地图原画缩略图和对局数条形图 |
-| ✨ 高光时刻 | 当天带高光标签的玩家，每条显示前两个标签，最多 10 条 |
+| ✨ 高光时刻 | 按时间顺序选取最多 10 条事迹，展示职业、标签及所在地图 |
 
-日报统计的是订阅账号所在房间里的全部玩家，群房里的群友不用每人都绑定账号。统计范围严格按自然日（00:00 到 24:00），跨过 0 点的对局计入新的一天，默认在次日 0 点整推送前一天的日报（可在配置里自行修改推送整点）。投票准确率只算鹅阵营，是正确投票数占投给玩家的票数（弃票不算）的比例。机器人在到点后停机超过 12 小时的那天不再补推。
+日报统计的是订阅账号所在房间里的全部玩家，群房里的群友不用每人都绑定账号。统计范围严格按自然日（00:00 到 24:00），按开局时间归属日期，默认在次日 0 点整推送前一天的日报（可在配置里自行修改推送整点）。投票准确率只算鹅阵营，是正确投票数占投给玩家的票数（弃票不算）的比例。机器人在到点后停机超过 12 小时的那天不再补推。
 
 ## 🔔 推送机制
 
@@ -185,14 +184,14 @@ flowchart LR
   S -. 失败 .-> T[🧾 文字战报]
 ```
 
-卡片宽 800 像素，按 2 倍像素出 JPEG，本地渲染一张约 2 秒。图片、图标和西文字体全部内嵌在页面里，渲染时不用联网。中文字体用系统里的 HarmonyOS Sans SC，没有时退到 Noto Sans SC 等系统字体。
+卡片宽 800 像素，按 2 倍像素出 JPEG，本地渲染一张约 2 秒。图片、图标和西文字体全部内嵌在页面里，渲染时不用联网。中文优先使用系统里的 Noto Sans SC，其次使用 HarmonyOS Sans SC 或微软雅黑。
 
 | 素材 | 来源 |
 |---|---|
 | 🗺️ 地图原画 | 从游戏客户端导出的 14 张地图主菜单原画 |
 | 🎭 角色图标 | gaggle.fun 官方图标 74 个，插件包里没有的新角色第一次用到时自动下载 |
 | 🎮 模式与界面图标 | gaggle.fun 官方图标 |
-| 🔤 西文字体 | Rubik、Barlow Condensed（SIL Open Font License 1.1，授权文本在 `assets/fonts/`） |
+| 🔤 西文字体 | Nunito、Rubik、Barlow Condensed（SIL Open Font License 1.1，授权文本在 `assets/fonts/`） |
 
 ## 🔐 账号与令牌
 
@@ -244,7 +243,8 @@ ggd/                  核心包（不依赖 AstrBot）
   render.py                 本地浏览器渲染与素材内嵌
   store.py                  绑定账号 · 订阅 · 推送队列 · 日报数据
   gamedata.py gamedata.json 角色、地图、模式、事件的中文名（取自 gaggle.fun 网页）
-templates/            结算卡 match_fusion.html · 日报 daily_viz.html
+  cards.py                  指令与状态卡数据
+templates/            结算、日报、指令和状态卡模板及共用样式
 assets/               地图原画 maps/ · 角色图标 roles/ · 界面图标 ui/ · 字体 fonts/
 docs/preview/         README 预览图
 logo.png              插件 LOGO

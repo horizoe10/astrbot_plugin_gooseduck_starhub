@@ -424,7 +424,12 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
         (p for p in everyone_view if p["tags"] and p["uid"] not in mvp_uids),
         key=lambda p: (TAG_ORDER.index(p["tags"][0]), -len(p["tags"])),
     )[:3]
-    highlights = [{"player": p, "text": _highlight_text(p, self_reports.get(p["uid"], 0))} for p in tagged]
+    highlights = []
+    for p in tagged:
+        caption = {"刀王": f"击杀 {p['kills']} 人", "神枪手": f"正确开刀 {p['good_kills']} 次",
+                   "破局神探": f"投对 {p['correct_votes']} 票"}.get(p["tags"][0])
+        highlights.append({"player": p, "text": _highlight_text(p, self_reports.get(p["uid"], 0)),
+                           "caption": caption or tag_phrases({**p, "tags": p["tags"][:1]})})
     start = time.localtime((raw.get("startAt") or 0) / 1000)
 
     return {

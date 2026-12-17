@@ -156,7 +156,7 @@ def build_daily(records: list[dict], day_start_ms: int) -> dict:
     highlights = [{"time": local_time(r["start_at"], "%H:%M"), "match_id": r["match_id"], "map": gd.map_name(r["map"]),
                    "mode": gd.mode_name(r["mode"]), "nickname": r["nickname"], "role_id": r["role"],
                    "role": gd.role_name(r["role"]), "faction": r["faction"], "win": r["win"], "tags": r["tags"],
-                   "text": tag_phrases(r)}
+                   "text": tag_phrases(r) or "、".join(r["tags"])}
                   for r in records if r["tags"]]
 
     factions = []
@@ -171,6 +171,14 @@ def build_daily(records: list[dict], day_start_ms: int) -> dict:
         hour_counts[m["time"][:2]] += 1
     wins = sum(r["win"] for r in records)
     awards = _awards(players)
+    side_wins = Counter(m["winning_faction"] for m in match_list)
+    best_count = max((side_wins[f] for f, _ in FACTIONS), default=0)
+    leaders = [gd.faction_name(f) for f, _ in FACTIONS if side_wins[f] == best_count]
+    summary = "、".join(leaders) + ("各胜" if len(leaders) > 1 else "阵营拿下") + f" {best_count} 场"
+    # Spread the ten featured plays over the day, keeping time order.
+    featured = highlights
+    if len(highlights) > 10:
+        featured = [highlights[round(i * (len(highlights) - 1) / 9)] for i in range(10)]
     day = time.localtime(day_start_ms / 1000)
     return {
         "day": time.strftime("%Y-%m-%d", day),
@@ -190,6 +198,10 @@ def build_daily(records: list[dict], day_start_ms: int) -> dict:
         "awards": awards,
         "headline": f"{awards[0]['player']['nickname']}{awards[0]['value']}，拿下今日MVP" if awards else "今天没有对局",
         "highlights": highlights,
+        "feature_log": featured,
+        "side_wins": side_wins,
+        "summary": summary if best_count else "暂无胜方",
+        "minutes": sum(m["duration_ms"] for m in match_list) // 60000,
         "matches": match_list,
         "maps": [{"map_id": map_id, "name": gd.map_name(map_id), "count": n}
                  for map_id, n in Counter(m["map_id"] for m in match_list).most_common()],

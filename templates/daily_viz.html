@@ -1,307 +1,139 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<style>
-{{ fonts_css | safe }}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 800px; }
-body {
-  --ink: #f2f4fb; --muted: #98a2be; --faint: #5e6782; --line: rgba(255, 255, 255, .08); --line2: rgba(255, 255, 255, .14);
-  --page: #070a13; --surface: #0e1322; --surface2: #141b2f; --track: rgba(255, 255, 255, .08); --bar: #5d6ea8;
-  --goose: #56a8ff; --duck: #ff5e57; --neutral: #d975f0; --none: #7d87a6; --gold: #f5c451; --silver: #c8d2e6; --bronze: #d99562;
-  --num: "Rubik", "HarmonyOS Sans SC", sans-serif;
-  --cond: "Barlow Condensed", "HarmonyOS Sans SC", sans-serif;
-  background:
-    radial-gradient(ellipse 80% 420px at 85% 0%, rgba(74, 155, 255, .12), transparent 70%),
-    radial-gradient(ellipse 60% 360px at 10% 32%, rgba(245, 196, 81, .06), transparent 70%),
-    var(--page);
-  color: var(--ink); font-family: "HarmonyOS Sans SC", "Noto Sans SC", sans-serif; font-size: 13px; line-height: 1.45;
-}
-.f1, .w1 { --fc: var(--goose); } .f2, .w2 { --fc: var(--duck); } .f3, .w3 { --fc: var(--neutral); } .f0, .w0 { --fc: var(--none); }
-.av { flex: none; border-radius: 50%; object-fit: cover; }
-.fb { display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; background: var(--fc, var(--none)); }
+{% extends 'base.html' %}
+{% block kind %}daily{% endblock %}
+{% block css %}{% include 'daily.css' %}{% endblock %}
 
-/* editorial cover hero */
-.hero { position: relative; padding: 28px 32px 24px; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line2); background: #0a0f1d; }
-.hero .art { position: absolute; z-index: -2; inset: 0; background: var(--poster) 62% 28% / cover; filter: saturate(1.08) contrast(1.06) brightness(.86); }
-.hero .veil { position: absolute; z-index: -1; inset: 0;
-  background:
-    linear-gradient(90deg, rgba(7, 10, 19, .96) 0%, rgba(7, 10, 19, .86) 38%, rgba(7, 10, 19, .34) 72%, rgba(7, 10, 19, .58) 100%),
-    linear-gradient(180deg, rgba(7, 10, 19, .35) 0%, rgba(7, 10, 19, .15) 45%, rgba(7, 10, 19, .96) 100%); }
-.masthead { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 700; letter-spacing: 1.5px; color: var(--muted); }
-.masthead .issue { padding: 2px 10px; border-radius: 999px; background: rgba(245, 196, 81, .16); color: var(--gold); border: 1px solid rgba(245, 196, 81, .35); letter-spacing: 1px; }
-.masthead .span { margin-left: auto; font-family: var(--cond); font-size: 15px; letter-spacing: 1.5px; color: #c7d0ea; }
-.hero-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-top: 18px; }
-.hero h1 { font-weight: 900; font-size: 48px; line-height: 1.08; letter-spacing: 4px; }
-.hero .sub { margin-top: 10px; display: inline-flex; align-items: center; gap: 9px; max-width: 100%; padding: 5px 14px 5px 6px;
-  border-radius: 999px; background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .14); font-weight: 700; font-size: 14px; color: #eef2ff; }
-.hero .sub.plain { padding-left: 14px; }
-.hero .sub span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hero-kpis { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1.15fr; margin-top: 26px; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .14); }
-.hk { padding-right: 16px; }
-.hk + .hk { padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, .1); }
-.hk span { display: block; font-size: 12px; font-weight: 700; letter-spacing: .5px; color: var(--muted); }
-.hk b { display: block; margin-top: 2px; font-family: var(--num); font-weight: 900; font-size: 30px; line-height: 1.15; white-space: nowrap; }
-.hk b.time { font-size: 24px; line-height: 35px; }
-.hk b small { margin-left: 3px; font-family: inherit; font-weight: 700; font-size: 13px; color: var(--muted); }
-.hk em { display: block; margin-top: 3px; font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; }
-.split-bar { display: flex; gap: 2px; height: 4px; margin-top: 7px; border-radius: 999px; overflow: hidden; background: var(--track); }
-.split-bar i { display: block; height: 100%; background: var(--fc); }
-
-/* main canvas */
-.wrap { padding: 24px 32px 22px; }
-.sec { margin-top: 26px; }
-.sec:first-child { margin-top: 0; }
-.sh { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
-.sh h2 { font-weight: 900; font-size: 19px; letter-spacing: 1px; }
-.sh .en { font-family: var(--cond); font-weight: 700; font-size: 13px; letter-spacing: 2px; color: var(--faint); text-transform: uppercase; }
-.sh .rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--line2), transparent); }
-
-/* featured award (#1: 今日MVP) + asymmetric grid for the rest */
-.a-mvp { --ac: var(--gold); } .a-kills { --ac: var(--duck); } .a-streak { --ac: #ff944d; } .a-votes { --ac: var(--goose); } .a-survival { --ac: #34d399; } .a-wronged { --ac: var(--neutral); }
-.mvp-spot { position: relative; display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: center; padding: 20px 24px;
-  border-radius: 20px; overflow: hidden;
-  background:
-    radial-gradient(ellipse 65% 120% at 15% 50%, rgba(245, 196, 81, .18), transparent 70%),
-    linear-gradient(135deg, #161c31 0%, #0d1221 100%);
-  border: 1px solid rgba(245, 196, 81, .28); }
-.mvp-spot .champ { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.mvp-spot .halo { position: relative; flex: none; padding: 4px; border-radius: 50%;
-  background: conic-gradient(from 180deg, rgba(245, 196, 81, .95), rgba(245, 196, 81, .2), rgba(245, 196, 81, .95));
-  box-shadow: 0 0 28px rgba(245, 196, 81, .25); }
-.mvp-spot .halo .av { display: block; border: 3px solid #111627; }
-.mvp-spot .halo img.cup { position: absolute; right: -4px; bottom: -2px; width: 26px; height: 26px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
-.mvp-spot .meta { min-width: 0; }
-.mvp-spot .kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: var(--gold); letter-spacing: 1px; }
-.mvp-spot .kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
-.mvp-spot .nick { margin-top: 2px; font-weight: 900; font-size: 26px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mvp-spot .val { margin-top: 3px; font-family: var(--num); font-weight: 800; font-size: 16px; color: var(--gold); }
-.mvp-spot .val span { margin-left: 8px; font-family: inherit; font-weight: 600; font-size: 12.5px; color: var(--muted); }
-.mvp-spot .runners { display: flex; flex-direction: column; gap: 8px; padding-left: 20px; border-left: 1px solid rgba(255, 255, 255, .1); }
-.runner { display: grid; grid-template-columns: 22px 32px 1fr auto; align-items: center; gap: 9px; min-width: 0; }
-.runner .rk { font-family: var(--cond); font-weight: 800; font-size: 18px; text-align: center; color: var(--rc); }
-.runner .rn { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.runner .rv { font-family: var(--num); font-weight: 800; font-size: 13.5px; color: var(--muted); white-space: nowrap; }
-.rk2 { --rc: var(--silver); } .rk3 { --rc: var(--bronze); }
-
-.aw-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 12px; }
-.aw-grid.odd .aw-card:last-child { grid-column: 1 / -1; }
-.aw-card { position: relative; padding: 15px 18px 14px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); overflow: hidden; }
-.aw-card::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--ac); }
-.aw-card .ah { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.aw-card .ah b { font-weight: 900; font-size: 16px; color: var(--ac); letter-spacing: .5px; }
-.aw-card .ah span { font-size: 12px; color: var(--faint); }
-.aw-top { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding-bottom: 11px; border-bottom: 1px solid var(--line); }
-.aw-top .av { box-shadow: 0 0 0 2px var(--ac), 0 0 0 4px var(--surface); }
-.aw-top .info { min-width: 0; flex: 1; }
-.aw-top .nm { font-weight: 800; font-size: 15.5px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.aw-top .rl { font-size: 12px; color: var(--muted); }
-.aw-top .big { flex: none; font-family: var(--num); font-weight: 900; font-size: 22px; color: var(--ac); white-space: nowrap; }
-.aw-sub { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
-.aw-grid.odd .aw-card:last-child .aw-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.aw-sub .runner { grid-template-columns: 18px 24px 1fr auto; gap: 7px; }
-.aw-sub .runner .rk { font-size: 15px; }
-.aw-sub .runner .rn { font-size: 13px; color: #dce2f5; }
-.aw-sub .runner .rv { font-size: 13px; color: var(--muted); }
-
-/* asymmetric analytics row */
-.bento { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; align-items: stretch; }
-.panel { padding: 18px 20px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
-.stack { display: flex; flex-direction: column; gap: 16px; }
-.stack .panel:last-child { flex: 1; }
-.rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
-.ring { position: relative; width: 78px; height: 78px; margin: 0 auto; border-radius: 50%; background: conic-gradient(var(--fc) calc(var(--p) * 1%), var(--track) 0); }
-.ring::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--surface); }
-.ring b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--num); font-weight: 900; font-size: 19px; }
-.ring b small { font-size: 12px; }
-.rings .nm { margin-top: 8px; font-weight: 800; font-size: 13.5px; color: var(--fc); }
-.rings .ct { font-size: 12px; color: var(--muted); }
-
-.hours { display: flex; align-items: flex-end; gap: 8px; height: 106px; padding-top: 4px; border-bottom: 1px solid var(--line2); }
-.hours .h { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; max-width: 64px; }
-.hours .h b { font-family: var(--cond); font-weight: 700; font-size: 14px; line-height: 1.3; color: var(--muted); }
-.hours .h.peak b { color: var(--gold); }
-.hours .h i { width: 58%; max-width: 24px; min-height: 4px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #6d81c4, rgba(93, 110, 168, .28)); }
-.hours .h.peak i { background: linear-gradient(180deg, var(--gold), rgba(245, 196, 81, .3)); }
-.hour-l { display: flex; gap: 8px; margin-top: 6px; }
-.hour-l span { flex: 1; max-width: 64px; text-align: center; font-family: var(--cond); font-weight: 600; font-size: 13px; color: var(--faint); }
-
-.map { display: grid; grid-template-columns: 74px 1fr 24px; align-items: center; gap: 11px; }
-.map + .map { margin-top: 11px; }
-.map .th { width: 74px; height: 42px; border-radius: 8px; background: var(--surface2) var(--poster) 50% 30% / cover; border: 1px solid var(--line); }
-.map .mn { font-weight: 700; font-size: 13px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.map .track { height: 5px; margin-top: 5px; border-radius: 999px; background: var(--track); overflow: hidden; }
-.map .track i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--goose), #8ec5ff); }
-.map > b { font-family: var(--num); font-weight: 900; font-size: 16px; text-align: right; color: #dce3f8; }
-
-/* editorial highlight feed (hairline divided, no heavy boxes) */
-.hl { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
-.hl-item { display: grid; grid-template-columns: 38px 30px 1fr; align-items: center; gap: 9px; min-width: 0; padding: 9px 0; border-bottom: 1px solid var(--line); }
-.hl .tm { font-family: var(--cond); font-weight: 700; font-size: 15px; color: var(--faint); }
-.hl .tx { min-width: 0; }
-.hl .l1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.hl .l1 b { font-weight: 800; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hl .tg { flex: none; padding: 0 6px; border-radius: 4px; font-weight: 800; font-size: 11.5px; line-height: 18px; color: #090d18; background: var(--tc, var(--muted)); }
-.hl .l2 { margin-top: 1px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.t刀王 { --tc: #ff6b6b; } .t神枪手 { --tc: #7fe3ff; } .t破局神探 { --tc: #ffd23f; } .t自导自演 { --tc: #ff9fe3; }
-.t痛击队友 { --tc: #ff8f6b; } .t全票公敌 { --tc: #ffe08a; } .t冤投 { --tc: #9fc4ff; } .t首刀 { --tc: #ffab4d; } .t天降横祸 { --tc: #ffc27a; }
-.t全勤劳模 { --tc: #8fffb4; } .t话事人 { --tc: #c9a8ff; } .t死里逃生 { --tc: #6bf0c6; } .t漏网之鱼 { --tc: #7ee8d6; } .t躺赢 { --tc: #ffd0e6; }
-.t慈悲为怀 { --tc: #c4f08a; } .t神秘失踪 { --tc: #b9bdd0; }
-.more { margin-top: 12px; font-size: 12px; color: var(--faint); text-align: center; letter-spacing: .5px; }
-.foot { display: flex; justify-content: space-between; margin-top: 22px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--faint); }
-</style>
-</head>
-{% set d = daily %}
-{% macro av(role_id, role, size, faction=0) -%}
-{%- set src = icons.get(role_id) -%}
-{%- if src -%}<img class="av" src="{{ src }}" alt="" style="width: {{ size }}px; height: {{ size }}px">
-{%- else -%}<span class="av fb f{{ faction if faction in [1, 2, 3] else 0 }}" style="width: {{ size }}px; height: {{ size }}px; font-size: {{ (size * 0.44) | int }}px">{{ role[:1] }}</span>{%- endif -%}
-{%- endmacro %}
-<body>
-<header class="hero"{% if ui.poster %} style="--poster: url('{{ ui.poster }}')"{% endif %}>
- {% if ui.poster %}<i class="art"></i>{% endif %}<i class="veil"></i>
- <div class="masthead">
-  <span class="issue">DAILY EDITION</span>
-  <span>{{ d.date_cn }} · {{ d.weekday }}</span>
-  {% if d.matches %}<span class="span">{{ d.first_time }} — {{ d.last_time }}</span>{% endif %}
- </div>
- <div class="hero-main">
-  <div style="min-width: 0">
-   <h1>鹅鸭杀日报</h1>
-   {% if d.awards %}
-   {% set top = d.awards[0].player %}
-   <div class="sub">{{ av(top.top_role.role_id, top.top_role.role, 28) }}<span>{{ d.headline }}</span></div>
-   {% else %}
-   <div class="sub plain"><span>{{ d.headline }}</span></div>
-   {% endif %}
-  </div>
- </div>
- {% if d.matches %}
- <div class="hero-kpis">
-  {% set side_wins = namespace(goose=0, duck=0, neutral=0) %}
-  {% for m in d.matches %}{% if m.winning_faction == 1 %}{% set side_wins.goose = side_wins.goose + 1 %}{% elif m.winning_faction == 2 %}{% set side_wins.duck = side_wins.duck + 1 %}{% elif m.winning_faction == 3 %}{% set side_wins.neutral = side_wins.neutral + 1 %}{% endif %}{% endfor %}
-  <div class="hk"><span>对局</span><b>{{ d.match_count }}<small>场</small></b>
-   <div class="split-bar"><i class="w1" style="flex: {{ side_wins.goose }}"></i><i class="w2" style="flex: {{ side_wins.duck }}"></i><i class="w3" style="flex: {{ side_wins.neutral }}"></i></div>
-   <em>鹅胜 {{ side_wins.goose }} · 鸭胜 {{ side_wins.duck }} · 中立 {{ side_wins.neutral }}</em></div>
-  <div class="hk"><span>参与玩家</span><b>{{ d.players | length }}<small>人</small></b><em>共出战 {{ d.record_count }} 人次</em></div>
-  <div class="hk"><span>总击杀</span><b>{{ d.kills }}<small>次</small></b><em>场均 {{ (d.kills / d.match_count) | round(1) }} 次</em></div>
-  <div class="hk"><span>游戏时长</span><b class="time">{{ d.play_time }}</b><em>场均 {{ (d.matches | sum(attribute='duration_ms') / d.match_count / 60000) | round | int }} 分钟</em></div>
- </div>
- {% endif %}
-</header>
-
-{% if d.matches %}
-<main class="wrap">
- {% if d.awards %}
- <section class="sec">
-  <div class="sh"><h2>今日奖项</h2><span class="en">HONORS</span><i class="rule"></i></div>
-  {% set lead = d.awards[0] %}
-  <div class="mvp-spot a-{{ lead.key }}">
-   <div class="champ">
-    <div class="halo">{{ av(lead.player.top_role.role_id, lead.player.top_role.role, 64) }}{% if ui.trophy %}<img class="cup" src="{{ ui.trophy }}" alt="">{% endif %}</div>
-    <div class="meta">
-     <div class="kicker"><i></i>{{ lead.title }} · {{ lead.ranked_by }}</div>
-     <div class="nick">{{ lead.player.nickname }}</div>
-     <div class="val">{{ lead.value }}<span>常用 {{ lead.player.top_role.role }}</span></div>
-    </div>
-   </div>
-   {% if lead.podium | length > 1 %}
-   <div class="runners">
-    {% for place in lead.podium[1:] %}
-    <div class="runner rk{{ loop.index + 1 }}">
-     <span class="rk">0{{ loop.index + 1 }}</span>
-     {{ av(place.player.top_role.role_id, place.player.top_role.role, 32) }}
-     <span class="rn">{{ place.player.nickname }}</span>
-     <span class="rv">{{ place.value }}</span>
-    </div>
-    {% endfor %}
-   </div>
-   {% endif %}
-  </div>
-
-  {% set rest = d.awards[1:] %}
-  {% if rest %}
-  <div class="aw-grid{% if rest | length % 2 == 1 %} odd{% endif %}">
-   {% for a in rest %}
-   <div class="aw-card a-{{ a.key }}">
-    <div class="ah"><b>{{ a.title }}</b><span>{{ a.ranked_by }}</span></div>
-    <div class="aw-top">
-     {{ av(a.player.top_role.role_id, a.player.top_role.role, 42) }}
-     <div class="info"><div class="nm">{{ a.player.nickname }}</div><div class="rl">常用 {{ a.player.top_role.role }}</div></div>
-     <div class="big">{{ a.value }}</div>
-    </div>
-    {% if a.podium | length > 1 %}
-    <div class="aw-sub">
-     {% for place in a.podium[1:] %}
-     <div class="runner rk{{ loop.index + 1 }}">
-      <span class="rk">{{ loop.index + 1 }}</span>
-      {{ av(place.player.top_role.role_id, place.player.top_role.role, 24) }}
-      <span class="rn">{{ place.player.nickname }}</span>
-      <span class="rv">{{ place.value }}</span>
-     </div>
-     {% endfor %}
-    </div>
-    {% endif %}
-   </div>
-   {% endfor %}
-  </div>
-  {% endif %}
- </section>
- {% endif %}
-
- <section class="sec">
-  <div class="sh"><h2>战局分布</h2><span class="en">OVERVIEW</span><i class="rule"></i></div>
-  <div class="bento">
-   <div class="stack">
-    <div class="panel">
-     <div class="sh" style="margin-bottom: 12px"><h2 style="font-size: 15.5px">阵营胜率</h2></div>
-     <div class="rings">
-      {% for f in d.factions %}
-      <div class="{{ {'goose': 'f1', 'duck': 'f2', 'neutral': 'f3'}[f.key] }}"><div class="ring" style="--p: {{ f.win_rate }}"><b>{% if f.matches %}{{ f.win_rate }}<small>%</small>{% else %}–{% endif %}</b></div>
-       <div class="nm">{{ f.name }}</div><div class="ct">{{ f.matches }} 人次 {{ f.wins }} 胜</div></div>
-      {% endfor %}
-     </div>
-    </div>
-    <div class="panel">
-     <div class="sh" style="margin-bottom: 12px"><h2 style="font-size: 15.5px">开黑时段</h2></div>
-     {% set busiest = d.hours | map(attribute='count') | max %}
-     <div class="hours">{% for h in d.hours %}<div class="h{% if h.count == busiest %} peak{% endif %}"><b>{{ h.count }}</b><i style="height: {{ (h.count / busiest * 74) | round | int }}px"></i></div>{% endfor %}</div>
-     <div class="hour-l">{% for h in d.hours %}<span>{{ h.hour }}时</span>{% endfor %}</div>
-    </div>
-   </div>
-   <div class="panel">
-    <div class="sh" style="margin-bottom: 12px"><h2 style="font-size: 15.5px">地图热度</h2></div>
-    {% for m in d.maps[:8] %}
-    {% set art = ui.posters.get(m.map_id) if ui.posters else none %}
-    <div class="map"><i class="th"{% if art %} style="--poster: url('{{ art }}')"{% endif %}></i>
-     <div><div class="mn">{{ m.name }}</div><div class="track"><i style="width: {{ (m.count / d.maps[0].count * 100) | round | int }}%"></i></div></div><b>{{ m.count }}</b></div>
-    {% endfor %}
-   </div>
-  </div>
- </section>
-
- {% if d.highlights %}
- <section class="sec">
-  <div class="sh"><h2>高光时刻</h2><span class="en">HIGHLIGHTS</span><i class="rule"></i></div>
-  <div class="hl">
-   {% for h in d.highlights[:10] %}
-   <div class="hl-item"><span class="tm">{{ h.time }}</span>{{ av(h.role_id, h.role, 30, h.faction) }}
-    <div class="tx"><div class="l1"><b>{{ h.nickname }}</b>{% for t in h.tags[:2] %}<span class="tg t{{ t }}">{{ t }}</span>{% endfor %}</div>
-     <div class="l2">{{ h.role }} · {{ h.text }} · {{ h.map }}</div></div></div>
-   {% endfor %}
-  </div>
-  {% if d.highlights | length > 10 %}<div class="more">另有 {{ d.highlights | length - 10 }} 条高光未展开</div>{% endif %}
- </section>
- {% endif %}
-
- <div class="foot"><span>鹅鸭星枢 · Gaggle 官方战绩</span><span>{{ d.day }}</span></div>
-</main>
-{% else %}
-<main class="wrap">
- <div class="foot" style="margin-top: 0; border-top: 0; padding-top: 0"><span>鹅鸭星枢 · Gaggle 官方战绩</span><span>{{ d.day }}</span></div>
-</main>
+{% block body %}
+{% if d.awards %}
+{% set mvp = d.awards[0] %}
+{% set best = mvp.player %}
 {% endif %}
-</body>
-</html>
-
+{% set premier = d.maps[0] %}
+<header class="hero" style="--poster:url('{{ ui.poster or '' }}')">
+ <div class="photo"></div><div class="bloom"></div><div class="veil"></div>
+ <div class="dust" style="box-shadow:{{ dust(716, 128, 315) }}"></div>
+ <div class="mast">
+  {{ brand() }}
+  <time>{{ d.day | replace('-', '.') }} <i class="divider"></i><span>{{ d.weekday }}</span></time>
+ </div>
+ <div class="cover">
+  {{ headline('每日战报') }}
+  <div class="period"><i></i>{{ d.first_time }}<em>—</em>{{ d.last_time }}</div>
+  <div class="lead">
+   <div class="hero-total"><strong class="gold-type">{{ d.match_count }}</strong><b>场对局</b></div>
+   <div class="deck"><b>{{ d.summary }}</b>
+   <span>{% for mode in d.modes %}{{ mode.name }} {{ mode.count }} 场{% if not loop.last %}<i></i>{% endif %}{% endfor %}</span></div>
+  </div>
+  <div class="metrics">
+   <div><b>{{ d.players | length }}</b>名玩家</div>
+   <div><b>{{ d.kills }}</b>次击杀</div>
+   <div><b>{{ d.minutes // 60 }}</b>小时<b>{{ d.minutes % 60 }}</b>分钟</div>
+   <span class="location"><i></i>{{ premier.name }}</span>
+  </div>
+  <div class="breakdown">{% for f, label in [(1, '鹅'), (2, '鸭'), (3, '中立')] %}
+   <div class="f{{ f }}" style="flex:{{ d.side_wins[f] }};min-width:88px"><b>{{ label }}</b>{{ d.side_wins[f] }} 胜</div>
+  {% endfor %}</div>
+ </div>
+</header>
+<main>
+ {% if d.awards %}<section class="honours">
+  {{ heading("今日荣誉") }}
+  <div class="features{% if d.awards | length == 1 %} single{% endif %}">
+   <div class="lead-player">
+    <div class="dust" style="box-shadow:{{ dust(102, 125, 252) }}"></div>
+    {{ medal(best.top_role) }}
+    <div class="laureate">今日 MVP</div>
+    <h3>{{ best.nickname }}</h3>
+    <span class="role-note">常用职业 · {{ best.top_role.role }}</span>
+    <div class="totals">
+     <div><b>{{ best.matches }}</b>出战</div>
+     <div><b>{{ best.wins }}</b>胜场</div>
+     <div><b>{{ best.win_rate }}<small>%</small></b>胜率</div>
+    </div>
+    <div class="secondaries">
+    {% for pl in mvp.podium[1:] %}
+     <div><em>{{ loop.index+1 }}</em>{{ avatar(pl.player.top_role, 25) }}<b>{{ pl.player.nickname }}</b><span>{{ pl.value }}</span></div>
+    {% endfor %}
+    </div>
+   </div>
+   <div class="awards">
+   {% for a in d.awards[1:] %}
+    <article class="award a-{{ a.key }}">
+     <div class="rank-line">
+      <span class="award-name">{{ a.title }}</span>
+      {{ avatar(a.player.top_role, 33) }}
+      <strong>{{ a.player.nickname }}</strong>
+      <span class="result">{{ a.ranked_by }}<b>{{ a.value.rstrip('刀连胜%次') }}</b><em>{{ a.value.lstrip('0123456789') }}</em></span>
+     </div>
+     <div class="remaining">
+     {% for pl in a.podium[1:] %}
+      <div><em>{{ loop.index+1 }}</em><span>{{ pl.player.nickname }}</span><b>{{ pl.value }}</b></div>
+     {% endfor %}
+     </div>
+    </article>
+   {% endfor %}
+   </div>
+  </div>
+ </section>
+ {% endif %}<section class="charts">
+  <div class="sides">
+   <div class="heading-small"><h2>阵营胜率</h2><span>按出战人次</span></div>
+   <div class="gauges">
+    {% for f in d.factions %}
+    <div class="f{{ loop.index }}">
+     <div class="gauge" style="--pct:{{ f.win_rate }}">
+       <div class="ticks"></div>
+       <div class="sweep"></div>
+       <b>{{ f.win_rate }}<small>%</small></b>
+     </div>
+     <div class="f-name">{{ f.name }}阵营</div>
+     <div class="f-detail">{{ f.matches }} 人次 · {{ f.wins }} 胜</div>
+    </div>
+    {% endfor %}
+   </div>
+  </div>
+  <div class="activity">
+   <div class="heading-small"><h2>开黑时段</h2><span>每小时开局数</span></div>
+   {% set peak = d.hours | map(attribute='count') | max %}
+   <div class="bars{% if d.hours|length > 10 %} busy{% endif %}">
+    {% for h in d.hours %}
+     <div class="bar{% if h.count == peak %} peak{% endif %}" style="--size:{{ h.count / peak * 78 }}px"><b>{{ h.count }}</b><i></i><span>{{ h.hour }}时</span></div>
+    {% endfor %}
+   </div>
+  </div>
+ </section>
+ <section class="maps">
+  {{ heading('地图热度', '共 ' ~ (d.maps | length) ~ ' 张地图') }}
+  <div class="map-board{% if d.maps | length == 1 %} single{% endif %}">
+   <div class="top-map" style="--art:url('{{ ui.posters[premier.map_id] }}')">
+    <div class="map-light"></div>
+    <div class="map-info"><strong>{{ premier.name }}</strong><div><b>{{ premier.count }}</b> 场 <i class="divider"></i> 占全部对局 {{ (100*premier.count/d.match_count) | round | int }}%</div></div>
+   </div>
+   <div class="others">
+   {% for m in d.maps[1:] %}
+    <div class="map-cell">
+     <div class="map-thumb" style="background-image:url('{{ ui.posters[m.map_id] }}')"></div>
+     <div class="map-track"><b>{{ m.name }}</b><i style="--pct:{{ 100*m.count/premier.count }}%"></i></div>
+     <strong>{{ m.count }}<small>场</small></strong>
+    </div>
+   {% endfor %}
+   </div>
+  </div>
+ </section>
+ {% if d.feature_log %}<section class="stories">
+  {{ heading('高光时刻', '精选 ' ~ (d.feature_log | length) ~ ' / ' ~ (d.highlights | length)) }}
+  <div class="chronicle">
+  {% for h in d.feature_log %}
+   {% set first = loop.first or h.match_id != loop.previtem.match_id %}
+   <div class="event{% if first %} fresh{% endif %}">
+    <time>{% if first %}{{ h.time }}{% endif %}</time><div class="spine"></div>
+    <div class="credit">{{ avatar(h, 25) }}<strong>{{ h.nickname }}</strong><span>{{ h.role }}</span></div>
+    <span class="tag t{{ h.tags[0] }}">{{ h.tags[0] }}</span>
+    <div class="line">{{ h.text }}</div>
+    <span class="where">{% if first %}{{ h.map }}{% endif %}</span>
+   </div>
+  {% endfor %}
+  </div>
+ </section>
+{% endif %}</main>
+{% endblock %}
+{% block imprint %}{{ d.day | replace('-', '.') }}{% endblock %}

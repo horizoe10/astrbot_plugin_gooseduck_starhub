@@ -17,6 +17,7 @@ from astrbot.api.event import AstrMessageEvent, MessageChain, filter
 from astrbot.api.star import Context, Star, StarTools
 
 from .ggd import gamedata as gd
+from .ggd.cards import stats_data
 from .ggd.daily import build_daily, daily_text, match_records
 from .ggd.gaggle import GaggleClient, GaggleError, LoginExpired, find_match_ids
 from .ggd.match import match_text, parse_match, stats_text
@@ -169,6 +170,22 @@ class GgdStatsPlugin(Star):
         ref = await self.html_render(html, {}, return_url=False, options=options, umo=umo)
         return Comp.Image.fromURL(ref) if ref.startswith("http") else Comp.Image.fromFileSystem(ref)
 
+    async def _command_result(self, event, kind, fallback, *, message="", tip="", cmd="", **values):
+        if self.config.get("output_mode", "image") == "image":
+            try:
+                context = self.renderer.command_context(
+                    kind, scope="本会话" if event.is_private_chat() else "本群",
+                    message=message, tip=tip, cmd=cmd, **values)
+                image = await self._card("commands", kind, event.unified_msg_origin, **context)
+            except Exception as exc:
+                logger.warning(f"[ggd] {kind} 卡片渲染失败，改发文字：{exc}")
+            else:
+                parts = [image]
+                if kind == "binding":
+                    parts.append(Comp.Plain(fallback))
+                return event.chain_result(parts).use_t2i(False).use_markdown(False)
+        return self._text(event, fallback)
+
     async def _match_components(self, raw: dict, highlight: set[str], umo: str, push: bool = False) -> list:
         view = parse_match(raw, highlight)
         components = []
@@ -228,7 +245,7 @@ class GgdStatsPlugin(Star):
     @ggd.command("帮助", alias={"help"})
     async def ggd_help(self, event: AstrMessageEvent):
         """查看鹅鸭星枢的用法"""
-        yield self._text(event, HELP)
+        yield await self._command_result(event, "help", HELP)
 
     @ggd.command("对局", alias={"查询", "match"})
     async def ggd_match(self, event: AstrMessageEvent):
@@ -257,7 +274,9 @@ class GgdStatsPlugin(Star):
         try:
             body = await self._match_list(uid, acc)
         except LoginExpired:
-            yield self._text(event, f"⚠️ {self._label(uid)} 的登录已失效，请账号主人私聊机器人重新登录或绑定")
+            text = f"{self._label(uid)} 的登录已失效，请账号主人私聊机器人重新登录或绑定"
+            yield await self._command_result(event, "expired", text, message=text,
+                                             tip="私聊发送", cmd="/鹅鸭杀 登录 或 /鹅鸭杀 绑定")
             return
         except GaggleError as exc:
             yield self._text(event, f"⚠️ {exc}")
@@ -265,7 +284,9 @@ class GgdStatsPlugin(Star):
         matches = sorted(body.get("latestMatches") or [], key=lambda m: m.get("startAt") or 0, reverse=True)
         matches = matches[:RECENT_COUNT]
         self.recent[event.unified_msg_origin] = {"uid": uid, "matches": matches}
-        yield self._text(event, stats_text(self._label(uid), body, matches))
+        alias = self._label(uid)
+        yield await self._command_result(event, "stats", stats_text(alias, body, matches),
+                                         **stats_data(alias, acc.get("nickname"), body, matches))
 
     @ggd.command("日报", alias={"daily"})
     async def ggd_daily(self, event: AstrMessageEvent):
@@ -293,7 +314,9 @@ class GgdStatsPlugin(Star):
         components = await self._daily_components(umo, uids, day_start)
         if components is None:
             day = time.strftime("%m月%d日", time.localtime(day_start / 1000))
-            yield self._text(event, f"{day}没有记录到对局。日报统计的是订阅后机器人自动检查到的新对局，最多保留 8 天")
+            text = f"{day}没有记录到对局。日报统计的是订阅后机器人自动检查到的新对局，最多保留 8 天"
+            yield await self._command_result(event, "empty", text, message=f"{day}没有记录到对局",
+                                             tip="只统计订阅后自动记录的对局，最多保留 8 天")
             return
         yield event.chain_result(components).use_t2i(False).use_markdown(False)
 
@@ -319,14 +342,15 @@ class GgdStatsPlugin(Star):
             return
         args = self._args(event, {"登录", "login"})
         if len(args) < 2:
-            yield self._text(event, "用法：/鹅鸭杀 登录 <邮箱> <密码> [备注名]\nGoogle / Apple 登录的账号请发送 /鹅鸭杀 绑定")
+            usage = "用法：/鹅鸭杀 登录 <邮箱> <密码> [备注名]\nGoogle / Apple 登录的账号请发送 /鹅鸭杀 绑定"
+            yield await self._command_result(event, "binding", usage)
             return
         try:
             login = await self.client.password_login(args[0], args[1])
         except GaggleError as exc:
             yield self._text(event, f"⚠️ {exc}")
             return
-        yield self._text(event, await self._bind(event, login["uid"], login["refresh_token"], " ".join(args[2:])))
+        yield await self._bind(event, login["uid"], login["refresh_token"], " ".join(args[2:]))
 
     @ggd.command("绑定", alias={"token"})
     async def ggd_bind(self, event: AstrMessageEvent):
@@ -336,7 +360,7 @@ class GgdStatsPlugin(Star):
             yield self._text(event, "请私聊机器人绑定，令牌等同于登录状态，不要发在群里。")
             return
         if not args:
-            yield self._text(event, TOKEN_GUIDE)
+            yield await self._command_result(event, "binding", TOKEN_GUIDE)
             return
         try:
             login = await self.client.refresh_login(args[0])
@@ -346,13 +370,13 @@ class GgdStatsPlugin(Star):
         except GaggleError as exc:
             yield self._text(event, f"⚠️ {exc}")
             return
-        yield self._text(event, await self._bind(event, login["uid"], login["refresh_token"], " ".join(args[1:])))
+        yield await self._bind(event, login["uid"], login["refresh_token"], " ".join(args[1:]))
 
-    async def _bind(self, event: AstrMessageEvent, uid: str, refresh_token: str, alias: str) -> str:
+    async def _bind(self, event: AstrMessageEvent, uid: str, refresh_token: str, alias: str):
         try:
             body, refresh_token = await self.client.fetch_match_list(uid, refresh_token)
         except GaggleError as exc:
-            return f"⚠️ 登录成功，但读取对局列表失败：{exc}"
+            return self._text(event, f"⚠️ 登录成功，但读取对局列表失败：{exc}")
         matches = sorted(body.get("latestMatches") or [], key=lambda m: m.get("startAt") or 0, reverse=True)
         nickname = ""
         if matches:
@@ -364,7 +388,7 @@ class GgdStatsPlugin(Star):
         alias = alias or nickname or f"账号{len(self.store.accounts) + 1}"
         taken = self.store.find_account(alias)
         if taken and taken[0] != uid:
-            return f"名称 {alias} 已被其他账号使用，请在命令末尾加一个备注名"
+            return self._text(event, f"名称 {alias} 已被其他账号使用，请在命令末尾加一个备注名")
         self.store.accounts[uid] = {
             "alias": alias,
             "nickname": nickname,
@@ -374,14 +398,20 @@ class GgdStatsPlugin(Star):
             "expired": False,
         }
         self.store.save()
-        return (f"✅ 已绑定 {alias}（游戏昵称：{nickname or '未知'}，最近 {len(matches)} 场对局）\n"
+        text = (f"✅ 已绑定 {alias}（游戏昵称：{nickname or '未知'}，最近 {len(matches)} 场对局）\n"
                 f"在要接收推送的群里发送：/鹅鸭杀 订阅 {alias}")
+
+        return await self._command_result(
+            event, "bound", text, message=f"{alias} · 游戏昵称 {nickname or '未知'} · 已读取 {len(matches)} 场对局",
+            tip="到接收推送的群里发送", cmd=f"/鹅鸭杀 订阅 {alias}")
 
     @ggd.command("账号", alias={"accounts", "订阅列表"})
     async def ggd_accounts(self, event: AstrMessageEvent):
         """已绑定的账号和本会话的订阅"""
         if not self.store.accounts:
-            yield self._text(event, "还没有绑定账号。私聊机器人发送 /鹅鸭杀 登录 或 /鹅鸭杀 绑定")
+            text = "还没有绑定账号。私聊机器人发送 /鹅鸭杀 登录 或 /鹅鸭杀 绑定"
+            yield await self._command_result(event, "no_accounts", text, message="私聊机器人绑定 Gaggle 账号后即可查询战绩。",
+                                             tip="私聊发送", cmd="/鹅鸭杀 登录 或 /鹅鸭杀 绑定")
             return
         followed = set(self.store.subscribed(event.unified_msg_origin))
         lines = ["已绑定的鹅鸭杀账号："]
@@ -389,7 +419,10 @@ class GgdStatsPlugin(Star):
             state = "登录失效" if acc.get("expired") else "正常"
             sub = "｜本会话已订阅" if uid in followed else ""
             lines.append(f"· {self._label(uid)}（昵称 {acc.get('nickname') or '未知'}）{state}{sub}")
-        yield self._text(event, "\n".join(lines))
+        accounts = [dict(alias=self._label(uid), nick=acc.get("nickname") or "未知",
+                         expired=bool(acc.get("expired")), followed=uid in followed)
+                    for uid, acc in self.store.accounts.items()]
+        yield await self._command_result(event, "accounts", "\n".join(lines), accounts=accounts)
 
     def _resolve(self, names: list[str]) -> tuple[list[str], list[str]]:
         """Account uids for the given names ("全部" = every account), plus names that matched nothing."""
@@ -421,7 +454,10 @@ class GgdStatsPlugin(Star):
             lines.append(f"没有找到：{'、'.join(unknown)}")
         if event.get_platform_name() == "qq_official" and not event.is_private_chat():
             lines.append("提示：QQ 官方机器人重启后，要等群里有人 @ 机器人说话才能恢复群推送，期间的新对局会在那时补发。")
-        yield self._text(event, "\n".join(lines))
+        yield await self._command_result(event, "subscribed", "\n".join(lines),
+                                         message=lines[0].removeprefix("✅ "),
+                                         tip=" ".join(lines[1:]) or "查看订阅",
+                                         cmd="" if lines[1:] else "/鹅鸭杀 账号")
 
     @ggd.command("退订", alias={"unsubscribe", "取消订阅"})
     async def ggd_unsubscribe(self, event: AstrMessageEvent):
@@ -434,7 +470,10 @@ class GgdStatsPlugin(Star):
         if not removed:
             yield self._text(event, "本会话没有订阅这些账号" + (f"（没有找到：{'、'.join(unknown)}）" if unknown else ""))
             return
-        yield self._text(event, f"已退订：{'、'.join(self._label(u) for u in removed)}")
+        labels = "、".join(self._label(u) for u in removed)
+        yield await self._command_result(event, "unsubscribed", f"已退订：{labels}",
+                                         message=f"本会话已停止接收 {labels} 的新对局",
+                                         tip="查看订阅", cmd="/鹅鸭杀 账号")
 
     @ggd.command("解绑", alias={"unbind"})
     async def ggd_unbind(self, event: AstrMessageEvent):
@@ -450,7 +489,9 @@ class GgdStatsPlugin(Star):
         label = self._label(uid)
         self.store.remove_account(uid)
         self.store.save()
-        yield self._text(event, f"已解绑 {label}，相关订阅已一并取消")
+        text = f"已解绑 {label}，相关订阅已一并取消"
+        yield await self._command_result(event, "unbound", text, message=text,
+                                         tip="重新绑定请私聊机器人", cmd="/鹅鸭杀 绑定")
 
     # ================================================================ auto parse + queued pushes
     @filter.event_message_type(filter.EventMessageType.ALL)
@@ -613,6 +654,15 @@ class GgdStatsPlugin(Star):
     async def _announce(self, uid: str, text: str) -> None:
         for umo in self.store.sessions_for({uid}):
             try:
-                await self.context.send_message(umo, self._chain([Comp.Plain(text)]))
+                component = Comp.Plain(text)
+                if self.config.get("output_mode", "image") == "image":
+                    try:
+                        context = self.renderer.command_context(
+                            "expired", message=f"{self._label(uid)} 的战绩推送已暂停，请账号主人私聊机器人。",
+                            tip="重新登录或绑定", cmd="/鹅鸭杀 登录 或 /鹅鸭杀 绑定")
+                        component = await self._card("commands", "expired", umo, **context)
+                    except Exception as exc:
+                        logger.warning(f"[ggd] 登录提醒改发文字：{exc}")
+                await self.context.send_message(umo, self._chain([component]))
             except Exception as exc:
                 logger.warning(f"[ggd] 发送提醒到 {umo} 失败：{exc}")

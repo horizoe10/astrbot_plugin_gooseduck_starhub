@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{ fonts_css | safe }}
+{% include 'base.css' %}
+{% include 'cards.css' %}
+</style></head>
+{% from 'base.html' import brand, headline, avatar with context %}
+{% macro cover(key, title, art, command) %}
+<header class="banner" style="--art:url('{{ posters[art] }}')">
+ <div class="art"></div>
+ <div class="mast">{{ brand() }}<span class="trigger">{{ command }}</span></div>
+ <div class="intro">{{ headline(title) }}{{ caller() }}</div>
+</header>
+{% endmacro %}
+{% macro command(name, argument='') -%}
+<span class="cmd" data-command="{{ name }}"><span>/鹅鸭杀</span> <b>{{ name }}</b>{% if argument %} {{ argument }}{% endif %}</span>
+{%- endmacro %}
+{% macro entry(name, argument, explanation) -%}
+<div class="hint">{{ command(name, argument) }}<span class="caption">{{ explanation }}</span></div>
+{%- endmacro %}
+{% macro section(title, art, note='') -%}
+<div class="section-title">
+ <img src="{{ art }}" alt=""><h2>{{ title }}</h2><i class="rule"></i>{% if note %}<span>{{ note }}</span>{% endif %}
+</div>
+{%- endmacro %}
+{% macro takeaway(lead, name, arg, result='') -%}
+<div class="takeaway"><img src="{{ ui.reported }}" alt=""><span>{{ lead }}</span>{{ command(name, arg) }}{% if result %}<span>{{ result }}</span>{% endif %}</div>
+{%- endmacro %}
+{% macro badge(content, tone) -%}
+<span class="badge {{ tone }}">{{ content }}</span>
+{%- endmacro %}
+{% macro foot(text) -%}
+<footer><div>鹅鸭星枢<i class="divider"></i>鹅鸭杀战绩助手</div><span>{{ text }}</span></footer>
+{%- endmacro %}
+<body>
+{% if kind == 'help' %}
+ <section class="sheet help" id="help">
+ {% call cover(kind, title, art, command_text) %}
+  <div class="subtitle">指令前缀 <b>/鹅鸭杀</b> 或 <b>/ggd</b></div>
+ {% endcall %}
+ <main>
+  <div class="walkthrough" style="--scene:url('{{ posters[13] }}')">
+   <div><span>示例 · 先查小卷的战绩</span>{{ command('战绩', '小卷') }}</div>
+   <i></i>
+   <div><span>再看列表里的第 2 场</span>{{ command('对局', '2') }}</div>
+  </div>
+  <div class="handbook blue-panel">
+   {{ section('战绩查询', icons[20], '直接发送官网对局链接也能查询') }}
+   {{ entry('战绩', '[账号]', '查看战绩总览和最近 10 场') }}
+   {{ entry('对局', '<序号>', '查看战绩列表中对应的对局') }}
+   {{ entry('对局', '<链接或对局 ID>', '查看单局结算与投票记录') }}
+   {{ entry('日报', '[今天 / 昨天 / 月-日]', '查看指定日期的群房战报') }}
+  </div>
+  <div class="handbook mint-panel">
+   {{ section('账号与推送', ui.reported, '多个账号之间用空格分隔') }}
+   {{ entry('账号', '', '查看已绑定账号和当前订阅') }}
+   {{ entry('订阅', '<账号或全部>', '在当前会话接收新对局') }}
+   {{ entry('退订', '<账号或全部>', '停止当前会话的推送') }}
+   {{ entry('解绑', '<账号>', '解绑账号并取消相关订阅') }}
+  </div>
+  <div class="handbook gold-panel">
+   {{ section('绑定账号', icons[29], '仅限私聊机器人') }}
+   {{ entry('登录', '<邮箱> <密码> [备注名]', 'Gaggle 邮箱账号') }}
+   {{ entry('绑定', '<令牌> [备注名]', 'Google 或 Apple 账号') }}
+   {{ entry('绑定', '', '查看令牌绑定指南') }}
+  </div>
+  <div class="help-bottom">
+   {{ command('帮助') }}<span>打开指令手册</span>
+   <p><b>&lt; &gt;</b> 必填 <i class="divider"></i> <b>[ ]</b> 选填</p>
+  </div>
+ </main>
+ </section>
+
+{% elif kind == 'accounts' %}
+ <section class="sheet accounts" id="accounts">
+ {% call cover(kind, title, art, command_text) %}
+  <div class="subtitle">已绑定 <strong>{{ accounts | length }}</strong> 个账号 <i class="divider"></i> {{ scope }}订阅 <strong>{{ accounts | selectattr('followed') | list | length }}</strong> 个</div>
+ {% endcall %}
+ <main>
+  <div class="account-box">
+   <div class="account-row account-head"><span>账号备注</span><span>游戏昵称</span><span>登录状态</span><span>{{ scope }}订阅</span></div>
+   {% for a in accounts %}
+   <div class="account-row">
+    <div class="alias"><div class="letter {{ loop.cycle('honey','ice','lilac','peach') }}">{{ a.alias[0] }}</div><strong>{{ a.alias }}</strong></div>
+    <span class="nick">{{ a.nick }}</span>
+    <span class="account-state{% if a.expired %} off{% endif %}"><i></i>{{ '已失效' if a.expired else '正常' }}</span>
+    {{ badge('已订阅' if a.followed else '未订阅','mint' if a.followed else 'neutral') }}
+   </div>
+   {% endfor %}
+  </div>
+  {% if accounts | selectattr('expired') | list %}
+  <div class="account-alert"><b>!</b>登录已失效的账号需要由账号主人私聊机器人重新登录或绑定。</div>
+  {% endif %}
+  <div class="account-actions">
+   {{ section('常用操作', ui.reported, '可用账号备注或游戏昵称') }}
+   {{ entry('战绩', accounts[0].alias, '查询个人战绩') }}
+   {{ entry('订阅', '全部', '订阅当前已绑定的所有账号') }}
+   {{ entry('退订', '全部', '取消当前会话的全部订阅') }}
+  </div>
+ </main>
+
+ </section>
+{% elif kind == "stats" %}
+ <section class="sheet stats" id="stats">
+ {% set player = accounts[0] %}
+ {% call cover(kind, title, art, command_text) %}
+  <div class="identity"><h3>{{ player.nick }}</h3>{{ badge('Lv. ' ~ stats.level, 'honey') }}</div>
+  <div class="career">
+   <div><strong>{{ stats.total }}</strong>累计对局</div>
+   <div><strong>{{ stats.win_rate }}<small>%</small></strong>总胜率</div>
+  </div>
+ {% endcall %}
+ <main>
+  <div class="metrics">
+   <div><strong>{{ stats.accuracy }}<small>%</small></strong>投票准确率</div>
+   <div><strong>{{ stats.kills }}</strong>场均击杀</div>
+   <div><strong>{{ stats.survival }}<small> 轮</small></strong>场均存活</div>
+  </div>
+  <div class="sides">
+   {{ section('阵营表现', ui.trophy, '按阵营统计场次和胜率') }}
+   <div class="bands">
+   {% for s in sides %}
+    {% set wr = s.rate %}
+    <div class="band f{{ loop.index }}">
+     <img src="{{ icons[s.icon] }}" alt=""><div><b>{{ s.name }}阵营</b><span>{{ s.count }} 场</span></div>
+     <div class="win-gauge" style="--rate:{{ wr }}%"><strong>{{ wr if s.count else '–' }}{% if s.count %}<small>%</small>{% endif %}</strong></div>
+    </div>
+   {% endfor %}
+   </div>
+  </div>
+  {% if stats.recent %}<div class="recent">
+   <div class="section-title"><img src="{{ ui.star }}" alt=""><h2>最近 {{ stats.recent | length }} 场</h2><i class="rule"></i>
+    <div class="wl"><b>{{ stats.recent_wins }} 胜</b> <b>{{ stats.losses }} 负</b></div>
+   </div>
+   <div class="history">
+    <div class="history-line history-head"><span>序号</span><span>地图</span><span>开局时间</span><span>职业</span><span>击杀</span><span>战果</span></div>
+    {% for m in stats.recent %}
+    <div class="history-line match-row f{{ m.faction }}">
+     <b class="idx">{{ loop.index }}</b>
+     <div class="track-map"><i style="background-image:url('{{ posters[m.map_id] }}')"></i><div><b>{{ m.map }}</b><span>{{ m.mode }}</span></div></div>
+     <time>{{ m.time }}</time>
+     <div class="as-role">{{ avatar(m, 29) }}<span>{{ m.role }}</span></div>
+     <b class="kill{% if m.kills %} active{% endif %}">{{ m.kills }}</b>
+     {{ badge('观战','neutral') if m.spectator else badge('胜利' if m.win else '落败','mint' if m.win else 'peach') }}
+    </div>
+    {% endfor %}
+   </div>
+  </div>
+  {{ takeaway('发送', '对局', '1', '查看最近一场的完整结算') }}{% else %}<div class='takeaway'>暂无最近对局</div>{% endif %}
+ </main>
+
+ </section>
+
+{% elif kind == 'binding' %}
+ <section class="sheet binding" id="binding">
+ {% call cover(kind, title, art, command_text) %}
+  <div class="subtitle">{{ badge('仅限私聊','honey') }} 按 Gaggle 登录方式选择</div>
+ {% endcall %}
+ <main>
+  <div class="path blue-panel">
+   <div class="method"><img src="{{ icons[61] }}" alt=""><h2>邮箱登录</h2><span>使用 Gaggle 邮箱和密码</span></div>
+   {{ command('登录','<邮箱> <密码> [备注名]') }}
+  </div>
+  <div class="path lilac-panel">
+   <div class="method"><img src="{{ icons[29] }}" alt=""><h2>令牌绑定</h2><span>Google / Apple 登录</span></div>
+   <p class="steps">在电脑登录 <strong>gaggle.fun</strong>，按机器人私聊里的文字说明获取令牌。</p>
+   {{ command('绑定','<令牌> [备注名]') }}
+  </div>
+  <div class="private-tip"><b>!</b>密码和令牌只在私聊中使用。备注名可选，方便区分多个账号。</div>
+  <div class="after">
+   {{ section('绑定之后', ui.reported) }}
+   <div class="next-example">例如，备注名填了「小卷」，到要收推送的群里发送</div>
+   {{ command('订阅', '小卷') }}
+  </div>
+ </main>
+ </section>
+{% else %}
+ <section id="{{ key }}" class="sheet notice {{ color }}" style="--art:url('{{ posters[art] }}');--focus:{{ focus }}">
+  <div class="art"></div>
+  <div class="notice-top">{{ brand() }}<i class="divider"></i>{{ label }}</div>
+  <div class="notice-title"><i class="sign"></i><h2>{{ title }}</h2></div>
+  <p class="result-text">{{ message }}</p>
+  {% if tip or cmd %}<div class="next">{% if cmd %}<span>{{ tip }}</span><b>{{ cmd }}</b>{% else %}<img src="{{ ui.reported }}" alt=""><span>{{ tip }}</span>{% endif %}</div>{% endif %}
+ </section>
+{% endif %}
+</body>
+</html>

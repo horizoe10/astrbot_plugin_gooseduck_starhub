@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+{{ fonts_css | safe }}
+{% include 'base.css' %}
+{% block css %}{% endblock %}
+
+{% block local_css %}{% endblock %}
+</style>
+</head>
+<body class="{% block kind %}{% endblock %}">
+{% macro avatar(p, size, cls='') -%}
+{% if icons.get(p.role_id) %}<img class="avatar {{ cls }}" width="{{ size }}" height="{{ size }}" src="{{ icons[p.role_id] }}" alt="{{ p.role }}">{% else %}<span class="avatar fallback" style="width:{{ size }}px;height:{{ size }}px">{{ p.role[:1] or "?" }}</span>{% endif %}
+{%- endmacro %}
+{% macro brand() -%}
+<div class="brand"><img src="{{ logo }}" alt="">鹅鸭星枢</div>
+{%- endmacro %}
+{% macro headline(words) -%}
+<h1>{% for letter in words %}<span data-letter="{{ letter }}">{{ letter }}</span>{% endfor %}</h1>
+{%- endmacro %}
+{% macro medal(p) -%}
+<div class="medal"><div class="orbit"></div><div class="bezel">{{ avatar(p, 100) }}</div>
+<img class="mini-cup" src="{{ ui.trophy }}" alt=""><i class="glint left"></i><i class="glint right"></i></div>
+{%- endmacro %}
+{% macro heading(title, extra='') -%}
+<div class="section-title">
+  {% if title == '战局回放' %}<img src="{{ ui.reported }}" alt="">
+  {% elif title == '今日荣誉' %}<img src="{{ ui.trophy }}" alt="">
+  {% elif title == '地图热度' %}<i class="pin"></i>
+  {% else %}<img src="{{ ui.star }}" alt="">{% endif %}
+  <h2>{{ title }}</h2><i class="rule"></i>{% if extra %}<span>{{ extra }}</span>{% endif %}
+</div>
+{%- endmacro %}
+{% block body %}{% endblock %}
+<footer>
+ <div>鹅鸭星枢<span class="divider"></span>Gaggle 官方战绩</div>
+ <span class="catalog">{% block imprint %}{% endblock %}</span>
+</footer>
+</body>
+</html>
