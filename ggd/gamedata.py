@@ -12,6 +12,7 @@ _CN = _DATA["cn"]
 GOOSE, DUCK, NEUTRAL, SPECTATOR_FACTION = 1, 2, 3, 12
 SPECTATOR_ROLE = 47
 DUELING_DODO_ROLE = 34
+CORONER_ROLE = 101
 LOVER_ROLES = {14, 15}  # 恋人鸭, 恋人鹅
 EVENT_WON, EVENT_LOST, EVENT_KILLED, EVENT_VOTED_OUT = 0, 1, 2, 3
 # deaths caused by the map itself (airlocks, the chandelier, Godzilla, hellfire ...) instead of a role's kill

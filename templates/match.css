@@ -282,6 +282,10 @@ h1 span:nth-last-child(n+3) { --face: #e7fbff; --low: #76c8ee; }
 .skip-icon img { width: 13px; height: 13px; }
 .faces { flex-wrap: wrap; row-gap: 5px; }
 .elector { flex: none; }
+.elector.boosted { display:flex; align-items:center; margin-right:9px; }
+.extra-vote { margin-left:-3px; padding:2px 4px 1px; z-index:1; border-radius:8px;
+  font:900 11px/1.1 var(--num); background:#ffde76; color:#291a05; box-shadow:0 0 0 1.5px #101e36; }
+.saved-votes { color:#ffde76; font:700 12px/1.5 var(--cn); }
 .outcome { border: none; border-radius: 14px; padding: 0 8px; gap: 5px; background: #0b182f; }
 .outcome b { padding: 3px 7px 1px; font: 850 12px/1.42 var(--cn); background: var(--mint); color: #0b1b23; border-radius: 12px; }
 .outcome.f1 b { background: #ffa3a7; color: #381425; }

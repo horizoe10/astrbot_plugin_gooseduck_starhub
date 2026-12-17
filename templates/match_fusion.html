@@ -6,7 +6,7 @@
 {% set winners = v.mvps | map(attribute='uid') | list %}
 {% set names = {1: "鹅阵营", 2: "鸭阵营", 3: "中立阵营"} %}
 {% macro voter(p, starter) -%}
-<span class="elector">{{ avatar(p, 20) }}{% if starter and p.uid == starter.uid %}<img class="mini-horn" src="{{ ui.reported }}" alt="发起会议">{% endif %}</span>
+<span class="elector{% if p.bonus %} boosted{% endif %}">{{ avatar(p, 20) }}{% if starter and p.uid == starter.uid %}<img class="mini-horn" src="{{ ui.reported }}" alt="发起会议">{% endif %}{% if p.bonus %}<strong class="extra-vote">+{{ p.bonus }}</strong>{% endif %}</span>
 {%- endmacro %}
 <header class="hero" style="--poster:url('{{ ui.poster or none }}')">
  <div class="photo"></div><div class="bloom"></div><div class="veil"></div>
@@ -100,7 +100,7 @@
      </div>
      <div class="incidents">
      {% for e in r.events %}
-      <div class="incident {{ e.kind }}"{% if e.kind == 'skill' %} style="--event:{{ e.color | default('#c1cede') }}"{% endif %}>
+      <div class="incident {{ e.kind }}"{% if e.color %} style="--event:{{ e.color }}"{% endif %}>
        {% if e.kind == 'kill' %}
        <span>击杀</span>{{ avatar(e.actor, 19) }}<b>{{ e.actor.nickname }}</b><i class="arrow"></i>{{ avatar(e.target, 19) }}<b>{{ e.target.nickname }}</b>
        {% elif e.kind == 'env' %}
@@ -115,6 +115,7 @@
      </div>
      {% if m %}{% set total = m.votes | sum(attribute='count') %}
      <div class="votes">
+     {% if m.saved_votes %}<div class="saved-votes">验尸官报尸 +1 · 已保留 {{ m.saved_votes }} 票</div>{% endif %}
      {% for vote in m.votes %}
       {% set ejected = m.ejected and vote.target and vote.target.uid == m.ejected.uid %}
       <div class="ballot{% if ejected %} ejected{% endif %}" style="--pct:{{ vote.count/total*100 }}%">

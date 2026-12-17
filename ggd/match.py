@@ -52,16 +52,24 @@ def _is_spectator(player: dict) -> bool:
     return player.get("role") == gd.SPECTATOR_ROLE or player.get("faction") == gd.SPECTATOR_FACTION
 
 
-def _meeting(info: dict | None, ref) -> dict | None:
+def _meeting(info: dict | None, ref, bank: Counter) -> dict | None:
     if not info:
         return None
     result = info.get("result") or "skip"
+    starter = ref(info["starter"]) if info.get("starter") else None
+    # The dashboard records one target per voter, without the Coroner's vote weight.
+    if info.get("type") == "Report" and starter and starter["role_id"] == gd.CORONER_ROLE:
+        bank[starter["uid"]] += 1
     ballots: dict[str, list[dict]] = {}
+    counts = Counter()
     for voter, target in (info.get("votes") or {}).items():
-        ballots.setdefault(target, []).append(ref(voter))
-    votes = [{"target": None if target == "skip" else ref(target), "voters": voters, "count": len(voters),
-              "tally": tally(len(voters))}
-             for target, voters in sorted(ballots.items(), key=lambda kv: (kv[0] == "skip", -len(kv[1])))]
+        person = ref(voter)
+        bonus = bank.pop(voter, 0) if target and target != "skip" else 0
+        ballots.setdefault(target, []).append({**person, "bonus": bonus})
+        counts[target] += 1 + bonus
+    votes = [{"target": None if target == "skip" else ref(target), "voters": voters, "count": counts[target],
+              "tally": tally(counts[target])}
+             for target, voters in sorted(ballots.items(), key=lambda kv: (kv[0] == "skip", -counts[kv[0]]))]
     ejected = None if result in ("skip", "tie") else ref(result)
     if result == "skip":
         result_text = gd.general("NO_ONE_VOTED_OUT")
@@ -72,10 +80,11 @@ def _meeting(info: dict | None, ref) -> dict | None:
     return {
         "kind": MEETING_TYPES.get(info.get("type"), info.get("type") or "会议"),
         "kind_key": info.get("type") or "",
-        "starter": ref(info["starter"]) if info.get("starter") else None,
+        "starter": starter,
+        "saved_votes": bank.get(starter["uid"], 0) if starter and info.get("type") == "Report" else 0,
         "outcome": result if result in ("skip", "tie") else "voted",
         "ejected": ejected,
-        "ejected_votes": len(ballots.get(result, [])) if ejected else 0,
+        "ejected_votes": counts[result] if ejected else 0,
         "result": result_text,
         "votes": votes,
         "note": "",
@@ -249,6 +258,7 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
         return f"{ref(uid)['nickname']}（{ref(uid)['role']}）" if uid in everyone else "?"
 
     rounds, deaths, self_reports, first_victim = [], {}, {}, None
+    vote_bank = Counter()
     swarmed = set()  # voted out by at least two thirds of the ballots, four or more votes
     good_kills, bad_kills = Counter(), Counter()  # a goose's kills on non-geese and on fellow geese
     votes_received = Counter()
@@ -263,7 +273,9 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
                 continue
             if kind == gd.EVENT_KILLED:
                 kills.append({"killer": ref(uid), "victim": ref(target)})
-                events.append({"kind": "kill", "actor": ref(uid), "target": ref(target), "label": "击杀"})
+                actor = ref(uid)
+                label, color = skill_badge(kind, actor)
+                events.append({"kind": "kill", "actor": actor, "target": ref(target), "label": label, "color": color})
                 deaths.setdefault(target, ("killed", index))
                 first_victim = first_victim or target
                 if ref(uid)["faction"] == gd.GOOSE:
@@ -275,11 +287,12 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
                                "label": gd.event_name(kind)})
                 deaths.setdefault(victim, ("env", index))
             else:
-                label, color = skill_badge(kind)
-                events.append({"kind": "skill", "color": color, "actor": ref(uid) if uid else None,
+                actor = ref(uid) if uid else None
+                label, color = skill_badge(kind, actor)
+                events.append({"kind": "skill", "color": color, "actor": actor,
                                "target": ref(target) if target else None, "label": label})
                 others.append(" ".join(x for x in (who(uid), label, who(target) if target else "") if x))
-        meeting = _meeting(rnd.get("meetingInfo"), ref)
+        meeting = _meeting(rnd.get("meetingInfo"), ref, vote_bank)
         if meeting:
             starter_uid = meeting["starter"]["uid"] if meeting["starter"] else ""
             if meeting["kind_key"] == "Report" and starter_uid in {k["killer"]["uid"] for k in kills}:
@@ -500,6 +513,12 @@ def match_text(view: dict) -> str:
         if meeting:
             starter = meeting["starter"]["nickname"] if meeting["starter"] else "?"
             lines.append(f"· 📣 {meeting['kind']}·{starter}发起 → {meeting['result']}")
+            if meeting["saved_votes"]:
+                lines.append(f"· 验尸官报尸，累计保留 {meeting['saved_votes']} 票")
+            for vote in meeting["votes"]:
+                for voter in vote["voters"]:
+                    if voter["bonus"]:
+                        lines.append(f"· 验尸官 {voter['nickname']} → {vote['target']['nickname']} +{voter['bonus']} 票")
     return "\n".join(lines)
 
 
