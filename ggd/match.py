@@ -19,8 +19,8 @@ WIN_REASONS = {500: "SABOTAGE_SUCCESSFUL", 501: "TASK_VICTORY", 502: "SURVIVALIS
 # Chinese tally marks: one 正 per five votes, then 一 丅 下 止 for the remaining one to four
 TALLY_REST = ["", "一", "丅", "下", "止"]
 # highlight tags, most notable first. A player card shows its first two.
-TAG_ORDER = ["刀王", "神枪手", "火眼金睛", "贼喊捉贼", "误伤友军", "众矢之的", "冤投", "首刀", "被地图带走", "任务狂魔",
-             "话事人", "漏网之鱼", "躺赢", "和平鸭", "掉线侠"]
+TAG_ORDER = ["刀王", "神枪手", "破局神探", "自导自演", "痛击队友", "全票公敌", "冤投", "首刀", "天降横祸", "全勤劳模",
+             "话事人", "死里逃生", "漏网之鱼", "躺赢", "慈悲为怀", "神秘失踪"]
 # MVP acceptance lines: 10 per role (by its enum name), with per-faction lines for roles that have none
 QUOTES = json.loads(Path(__file__).with_name("quotes.json").read_text("utf-8"))
 # what a goose's play is worth when the geese win and their MVP is picked: killing a player who is not a goose,
@@ -88,30 +88,31 @@ def tag_phrases(p: dict, self_report_round: int = 0) -> str:
     exit are told once."""
     tags = p["tags"]
     death_round = p.get("death_round", 0)
-    exit_told = any(tag in tags for tag in ("众矢之的", "冤投", "首刀", "被地图带走"))
+    exit_told = any(tag in tags for tag in ("全票公敌", "冤投", "首刀", "天降横祸"))
     if self_report_round:
         voted_now = p.get("status") == "voted" and death_round == self_report_round
-        self_report = f"第{self_report_round}轮贼喊捉贼" + ("后被投出" if voted_now else "")
+        self_report = f"第{self_report_round}轮自导自演" + ("，反手把自己送了出去" if voted_now else "，杀完人自己拉响警报")
     else:
-        self_report = "杀完人自己报警"
+        self_report = "杀完人自己拉响警报"
     phrases = {
-        "刀王": f"连刀{p['kills']}人",
-        "神枪手": "开枪带走了坏人",
-        "火眼金睛": f"投对{p['correct_votes']}票",
-        "贼喊捉贼": self_report,
-        "误伤友军": "一刀砍向了自己人",
-        "众矢之的": f"第{death_round}轮被全场围攻" + ("，蒙冤出局" if "冤投" in tags else "投出"),
-        "冤投": f"第{death_round}轮蒙冤出局",
-        "首刀": f"第{death_round}轮遭首刀",
-        "被地图带走": f"第{death_round}轮被地图带走",
-        "任务狂魔": f"做了{p.get('tasks', 0)}个任务",
-        "话事人": f"发起了{p.get('meetings', 0)}次会议",
-        "漏网之鱼": "鸭子输了，自己活到了最后",
-        "躺赢": "最后躺赢了" if exit_told else "第1轮就出局，躺着赢了",
-        "和平鸭": "全程一刀没出" if p.get("status") == "alive" else f"直到第{death_round}轮出局都一刀没出",
-        "掉线侠": "中途掉线",
+        "刀王": f"全场连斩{p['kills']}人",
+        "神枪手": "精准开枪带走坏人",
+        "破局神探": f"稳稳投对{p['correct_votes']}票",
+        "自导自演": self_report,
+        "痛击队友": "一刀误伤了自己人",
+        "全票公敌": f"第{death_round}轮遭全场集火" + ("，含冤出局" if "冤投" in tags else "出局"),
+        "冤投": f"第{death_round}轮含冤出局",
+        "首刀": f"第{death_round}轮惨遭首刀",
+        "天降横祸": f"第{death_round}轮葬身地形机关",
+        "全勤劳模": f"埋头完成了{p.get('tasks', 0)}个任务",
+        "话事人": f"全场主导了{p.get('meetings', 0)}次会议",
+        "死里逃生": "屡遭怀疑却一路活到终局",
+        "漏网之鱼": "鸭阵营落败，自己全身而退",
+        "躺赢": "最终顺利躺赢" if exit_told else "第1轮就退场，最终顺利躺赢",
+        "慈悲为怀": "全程一刀未出" if p.get("status") == "alive" else f"撑到第{death_round}轮仍一刀未出",
+        "神秘失踪": "中途信号失联",
     }
-    if "众矢之的" in tags:
+    if "全票公敌" in tags:
         del phrases["冤投"]
     return "，".join(phrases[tag] for tag in tags if tag in phrases)
 
@@ -249,6 +250,7 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
     rounds, deaths, self_reports, first_victim = [], {}, {}, None
     swarmed = set()  # voted out by at least two thirds of the ballots, four or more votes
     good_kills, bad_kills = Counter(), Counter()  # a goose's kills on non-geese and on fellow geese
+    votes_received = Counter()
     for index, rnd in enumerate(raw.get("rounds") or [], 1):
         # events: everything that happened before the meeting, in order, as {kind, actor, target, label} where kind is
         # "kill" (one player killing another), "env" (a death to the map) or "skill" (anything else).
@@ -291,6 +293,9 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
                 # nearly the whole table voted the same way: at least 4 votes and 80% of all ballots, skips included
                 if meeting["ejected_votes"] >= 4 and meeting["ejected_votes"] * 5 >= ballots * 4:
                     swarmed.add(ejected["uid"])
+            for vote in meeting["votes"]:
+                if vote["target"]:
+                    votes_received[vote["target"]["uid"]] += vote["count"]
             if ejected and ejected["uid"] == starter_uid and self_reports.get(starter_uid) == index:
                 meeting["note"] = "贼喊捉贼"
             elif ejected and ejected["faction"] == gd.GOOSE:
@@ -326,17 +331,18 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
         rules = {
             "刀王": max_kills >= 2 and p.get("kills", 0) == max_kills,
             "神枪手": is_goose and good_kills[uid] > 0,
-            "火眼金睛": uid in sharp_eyes and len(sharp_eyes) <= 2,
-            "贼喊捉贼": uid in self_reports,
-            "误伤友军": is_goose and bad_kills[uid] > 0,
-            "众矢之的": uid in swarmed,
+            "破局神探": uid in sharp_eyes and len(sharp_eyes) <= 2,
+            "自导自演": uid in self_reports,
+            "痛击队友": is_goose and bad_kills[uid] > 0,
+            "全票公敌": uid in swarmed,
             "冤投": status == "voted" and is_goose,
             "首刀": uid == first_victim,
-            "被地图带走": status == "env",
-            "任务狂魔": max_tasks >= 3 and p.get("tasks", 0) == max_tasks,
+            "天降横祸": status == "env",
+            "全勤劳模": max_tasks >= 3 and p.get("tasks", 0) == max_tasks,
             "话事人": max_meetings >= 2 and p.get("discussions", 0) == max_meetings,
-            "和平鸭": is_duck and not p.get("kills", 0) and (status == "alive" or death_round >= 3),
-            "掉线侠": bool(p.get("disconnected")),
+            "死里逃生": status == "alive" and votes_received[uid] >= 2,
+            "慈悲为怀": is_duck and not p.get("kills", 0) and (status == "alive" or death_round >= 3),
+            "神秘失踪": bool(p.get("disconnected")),
         }
         tags = [tag for tag, earned in rules.items() if earned]
         # how long the player stayed in the game: deadAt for anyone who went out, the end of the match otherwise
