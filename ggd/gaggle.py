@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 import time
+from datetime import datetime, timezone
 
 import aiohttp
 
@@ -26,7 +27,22 @@ BROWSER_HEADERS = {
 }
 
 MATCH_LINK_RE = re.compile(r"gaggle\.fun/(?:dashboard/game-stats/match|game-log)/([A-Za-z0-9_-]{6,64})")
-MATCH_ID_RE = re.compile(r"(?<![A-Za-z0-9])(U\d{18,24})(?![A-Za-z0-9])")
+MATCH_ID_RE = re.compile(r"(?<![A-Za-z0-9])([UV]\d{18,24})(?![A-Za-z0-9])")
+
+
+def timestamp_ms(value) -> int:
+    """Dashboard timestamps can be ISO 8601 with nanoseconds or Unix seconds/ms."""
+    try:
+        if isinstance(value, str) and "T" in value:
+            iso = re.sub(r"(\.\d{3})\d+", r"\1", value.strip()).replace("Z", "+00:00")
+            stamp = datetime.fromisoformat(iso)
+            if stamp.tzinfo is None:
+                stamp = stamp.replace(tzinfo=timezone.utc)
+            return int(stamp.timestamp() * 1000)
+        number = float(value)
+        return int(number * 1000 if number < 1e11 else number)
+    except (TypeError, ValueError, OverflowError, OSError):
+        return 0
 
 LOGIN_ERRORS = {
     "INVALID_LOGIN_CREDENTIALS": "邮箱或密码错误",
@@ -153,4 +169,7 @@ class GaggleClient:
         if status != 200 or not isinstance(data, dict):
             raise GaggleError(f"读取对局列表失败：HTTP {status}")
         body = data.get("body") if isinstance(data.get("body"), dict) else data
+        for match in body.get("latestMatches") or []:
+            for field in ("startAt", "endAt"):
+                match[field] = timestamp_ms(match.get(field))
         return body, refresh_token

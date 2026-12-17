@@ -518,14 +518,20 @@ class GgdStatsPlugin(Star):
     async def _flush_pending(self, event: AstrMessageEvent) -> None:
         """Deliver queued pushes as replies to this message (QQ allows replies where proactive sends fail)."""
         umo = event.unified_msg_origin
-        for item in self.store.take_pending(umo, FLUSH_PER_MESSAGE):
+        for _ in range(FLUSH_PER_MESSAGE):
+            items = self.store.take_pending(umo, 1)
+            if not items:
+                break
+            item = items[0]
             key, uids = item["match_id"], set(item["uids"])
             try:
                 if key.startswith(DAILY_PREFIX):
                     components = await self._daily_components(umo, uids, int(key[len(DAILY_PREFIX):]))
                 else:
                     raw = await self._load_match(key)
-                    components = await self._match_components(raw, uids, umo, push=True) if raw is not None else None
+                    if raw is None:
+                        raise GaggleError("对局详情暂不可用")
+                    components = await self._match_components(raw, uids, umo, push=True)
                 if components:
                     await event.send(self._chain(components))
                 self.store.mark_pushed(umo, key)
@@ -572,30 +578,39 @@ class GgdStatsPlugin(Star):
                 continue
             matches = [m for m in body.get("latestMatches") or [] if m.get("matchId")]
             seen = set(acc.get("seen", []))
+            skipped = []
             for m in matches:
                 ended = m.get("endAt") or m.get("startAt") or 0
+                if not ended:
+                    continue
                 if m["matchId"] in seen or m.get("role") == gd.SPECTATOR_ROLE or now_ms - ended > window_ms:
+                    skipped.append(m["matchId"])
                     continue
                 entry = new.setdefault(m["matchId"], {"file_name": m.get("fileName", ""), "start": ended, "uids": set()})
                 entry["uids"].add(uid)
-            acc["seen"] = list(dict.fromkeys([m["matchId"] for m in matches] + acc.get("seen", [])))[:SEEN_LIMIT]
+            acc["seen"] = list(dict.fromkeys(skipped + acc.get("seen", [])))[:SEEN_LIMIT]
         self.store.save()
         for match_id, entry in sorted(new.items(), key=lambda item: item[1]["start"]):
-            await self._push_match(match_id, entry)
-        if new:
+            try:
+                if not await self._push_match(match_id, entry):
+                    continue
+            except Exception:
+                logger.exception(f"[ggd] 处理新对局 {match_id} 失败，下次重试")
+                continue
+            for uid in entry["uids"]:
+                acc = self.store.accounts.get(uid)
+                if acc:
+                    acc["seen"] = [match_id, *acc.get("seen", [])][:SEEN_LIMIT]
             self.store.save()
 
-    async def _push_match(self, match_id: str, entry: dict) -> None:
+    async def _push_match(self, match_id: str, entry: dict) -> bool:
         try:
             raw = await self._load_match(match_id, entry["file_name"])
         except GaggleError as exc:
             logger.info(f"[ggd] 读取新对局 {match_id} 失败，下次重试：{exc}")
             raw = None
         if raw is None:
-            for uid in entry["uids"]:
-                acc = self.store.accounts.get(uid) or {}
-                acc["seen"] = [m for m in acc.get("seen", []) if m != match_id]
-            return
+            return False
         self.store.add_records(match_id, match_records(parse_match(raw)))
         for umo, uids in self.store.sessions_for(entry["uids"]).items():
             if self.store.was_pushed(umo, match_id):
@@ -611,6 +626,7 @@ class GgdStatsPlugin(Star):
             except Exception as exc:
                 logger.warning(f"[ggd] 推送对局 {match_id} 到 {umo} 失败，等该会话下次有消息时补发：{exc}")
                 self.store.queue(umo, match_id, uids)
+        return True
 
     async def _push_daily(self) -> None:
         """At daily_report_hour each day, send the previous calendar day's report to every active session."""
