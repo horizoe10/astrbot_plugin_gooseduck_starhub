@@ -313,4 +313,7 @@ body.match { background:radial-gradient(ellipse 740px 1100px at 50% 750px,color-
 .scores b.short { font-size:36px; }
 .incident { height:auto; min-height:26px; }
 .incident span,.incident em { flex:none; }
+.incident span { width:auto; min-width:64px; padding-inline:7px; white-space:nowrap; }
+.incident .arrow { flex:none; background:var(--event); }
+.incident .arrow::after { border-color:var(--event); }
 .highlights { grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
