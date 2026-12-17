@@ -187,21 +187,17 @@ class GgdStatsPlugin(Star):
                 return event.chain_result(parts).use_t2i(False).use_markdown(False)
         return self._text(event, fallback)
 
-    async def _match_components(self, raw: dict, highlight: set[str], umo: str, push: bool = False) -> list:
+    async def _match_components(self, raw: dict, highlight: set[str], umo: str) -> list:
         view = parse_match(raw, highlight)
-        components = []
-        if push:
-            names = "、".join(f"{p['nickname']}（{'胜' if p['win'] else '负'}）" for p in view["highlighted"])
-            components.append(Comp.Plain(f"🔔 新对局：{names or view['match_id']}\n"))
         if self.config.get("output_mode", "image") == "image":
             try:
                 icons = await self._role_icons({p["role_id"] for team in view["teams"] for p in team["players"]})
                 ui = {**self.renderer.ui, "poster": self.renderer.poster(view["map_id"], 1600)}
                 card = await self._card("match_fusion", view["match_id"], umo, view=view, icons=icons, ui=ui)
-                return components + [card]
+                return [card]
             except Exception as exc:
                 logger.warning(f"[ggd] 对局图片渲染失败，改发文字：{exc}")
-        return components + [Comp.Plain(match_text(view))]
+        return [Comp.Plain(match_text(view))]
 
     async def _daily_components(self, umo: str, uids: set[str], day_start: int) -> list | None:
         """The daily report of these players for the day starting at day_start, or None if they played nothing."""
@@ -533,7 +529,7 @@ class GgdStatsPlugin(Star):
                     raw = await self._load_match(key)
                     if raw is None:
                         raise GaggleError("对局详情暂不可用")
-                    components = await self._match_components(raw, uids, umo, push=True)
+                    components = await self._match_components(raw, set(), umo)
                 if components:
                     await event.send(self._chain(components))
                 self.store.mark_pushed(umo, key)
@@ -620,7 +616,7 @@ class GgdStatsPlugin(Star):
             if self.store.was_pushed(umo, match_id):
                 continue
             try:
-                components = await self._match_components(raw, uids, umo, push=True)
+                components = await self._match_components(raw, set(), umo)
                 await self._send_push(umo, components, match_id)
                 self.store.mark_pushed(umo, match_id)
             except Exception as exc:
