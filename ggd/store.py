@@ -66,6 +66,8 @@ class Store:
         uids.remove(uid)
         if not uids:
             del self.data["subs"][umo]
+            if umo in self.data.get("qq_groups", []):
+                self.data["qq_groups"].remove(umo)
         return True
 
     def watched_uids(self) -> set[str]:
