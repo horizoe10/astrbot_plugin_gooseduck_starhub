@@ -416,12 +416,16 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
     else:
         reason = ""
 
-    tagged = sorted((p for p in everyone_view if p["tags"]), key=lambda p: TAG_ORDER.index(p["tags"][0]))
-    highlights = [{"player": p, "text": _highlight_text(p, self_reports.get(p["uid"], 0))} for p in tagged]
-    start = time.localtime((raw.get("startAt") or 0) / 1000)
     mvps = _mvps(side, winners)
     for mvp in mvps:
         mvp["quote"] = mvp_quote(raw.get("matchId") or "", mvp)
+    mvp_uids = {m["uid"] for m in mvps}
+    tagged = sorted(
+        (p for p in everyone_view if p["tags"] and p["uid"] not in mvp_uids),
+        key=lambda p: (TAG_ORDER.index(p["tags"][0]), -len(p["tags"])),
+    )[:3]
+    highlights = [{"player": p, "text": _highlight_text(p, self_reports.get(p["uid"], 0))} for p in tagged]
+    start = time.localtime((raw.get("startAt") or 0) / 1000)
 
     return {
         "match_id": raw.get("matchId") or "",
