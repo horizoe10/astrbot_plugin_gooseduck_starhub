@@ -22,22 +22,6 @@ from .cards import COVERS, NOTICES
 
 BROWSER_CHANNELS = ["msedge", "chrome", None]  # None: Playwright's bundled Chromium
 CARD_WIDTH = 800
-SKILL_COLORS = {
-    "变形": "#d2acff", "打喷嚏": "#62ebc0", "调查": "#76ceff", "死亡警告": "#ffda69",
-    "击杀": "#ff9899", "刺杀": "#ff85b8", "吃尸体": "#bef080", "吃掉": "#ffc28e",
-    "自动报告": "#84e3ff", "被静音": "#b6bdff", "植入炸弹": "#ff9572",
-    "传递炸弹": "#ffc06b", "破坏": "#ff92cf", "破坏解除": "#8aef99",
-}
-
-
-def skill_badge(label: str) -> tuple[str, str]:
-    name = {"已调查": "调查", "变形了": "变形", "击杀了": "击杀", "吃掉了": "吃掉",
-            "使用了秘密实验室重生舱": "重生舱复活", "猜对了 {role}": "猜对身份",
-            "猜错了 {role}": "猜错身份"}.get(label, label)
-    hue = sum(i * ord(c) for i, c in enumerate(name, 1)) % 360
-    return name, SKILL_COLORS.get(name, f"hsl({hue} 88% 78%)")
-
-
 PIXEL_RATIO = 2
 JPEG_QUALITY = 88
 RENDER_TIMEOUT_MS = 30_000
@@ -134,7 +118,6 @@ class CardRenderer:
     def html(self, template: str, **context) -> str:
         if template == "match_fusion":
             context["v"] = context["view"]
-            context["skill_badge"] = skill_badge
         elif template == "daily_viz":
             context["d"] = context["daily"]
         return self.env.get_template(f"{template}.html").render(fonts_css=self.fonts_css, **context)

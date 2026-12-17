@@ -100,14 +100,13 @@
      </div>
      <div class="incidents">
      {% for e in r.events %}
-      {% if e.kind == 'skill' %}{% set badge, color = skill_badge(e.label) %}{% endif %}
-      <div class="incident {{ e.kind }}"{% if e.kind == 'skill' %} style="--event:{{ color }}"{% endif %}>
+      <div class="incident {{ e.kind }}"{% if e.kind == 'skill' %} style="--event:{{ e.color | default('#c1cede') }}"{% endif %}>
        {% if e.kind == 'kill' %}
        <span>击杀</span>{{ avatar(e.actor, 19) }}<b>{{ e.actor.nickname }}</b><i class="arrow"></i>{{ avatar(e.target, 19) }}<b>{{ e.target.nickname }}</b>
        {% elif e.kind == 'env' %}
        <span>地形杀</span>{% if e.actor %}{{ avatar(e.actor,19) }}<b>{{ e.actor.nickname }}</b>{% endif %}{{ avatar(e.target,19) }}<b>{{ e.target.nickname }}</b><em>{{ e.label }}</em>
        {% else %}
-       <span>{{ badge }}</span>{% if e.actor %}{{ avatar(e.actor,19) }}<b>{{ e.actor.nickname }}</b>{% endif %}
+       <span>{{ e.label }}</span>{% if e.actor %}{{ avatar(e.actor,19) }}<b>{{ e.actor.nickname }}</b>{% endif %}
        {% if e.actor and e.target %}<i class="arrow"></i>{% endif %}
        {% if e.target %}{{ avatar(e.target,19) }}<b>{{ e.target.nickname }}</b>{% endif %}
        {% endif %}

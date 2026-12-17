@@ -9,6 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import gamedata as gd
+from .skills import skill_badge
 
 MEETING_TYPES = {"Report": "报告尸体", "Emergency": "紧急会议"}
 TEAM_ORDER = [gd.GOOSE, gd.DUCK, gd.NEUTRAL]
@@ -274,11 +275,8 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
                                "label": gd.event_name(kind)})
                 deaths.setdefault(victim, ("env", index))
             else:
-                if kind in (7, 8):  # sabotage started / defused
-                    label = gd.general("SABOTAGE") if kind == 7 else gd.general("SABOTAGE_DEFUSED")
-                else:
-                    label = gd.event_name(kind)
-                events.append({"kind": "skill", "actor": ref(uid) if uid else None,
+                label, color = skill_badge(kind)
+                events.append({"kind": "skill", "color": color, "actor": ref(uid) if uid else None,
                                "target": ref(target) if target else None, "label": label})
                 others.append(" ".join(x for x in (who(uid), label, who(target) if target else "") if x))
         meeting = _meeting(rnd.get("meetingInfo"), ref)
