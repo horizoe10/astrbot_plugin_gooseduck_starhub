@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import time
 from collections import Counter
+from pathlib import Path
 
 from . import gamedata as gd
 
@@ -15,8 +18,11 @@ WIN_REASONS = {500: "SABOTAGE_SUCCESSFUL", 501: "TASK_VICTORY", 502: "SURVIVALIS
                504: "SURVIVED_HUNT"}
 # Chinese tally marks: one 正 per five votes, then 一 丅 下 止 for the remaining one to four
 TALLY_REST = ["", "一", "丅", "下", "止"]
-# highlight tags, most notable first
-TAG_ORDER = ["刀王", "贼喊捉贼", "冤投", "首刀"]
+# highlight tags, most notable first. A player card shows its first two.
+TAG_ORDER = ["刀王", "神枪手", "火眼金睛", "贼喊捉贼", "误伤友军", "众矢之的", "冤投", "首刀", "被地图带走", "任务狂魔",
+             "话事人", "漏网之鱼", "躺赢", "和平鸭", "掉线侠"]
+# MVP acceptance lines: 10 per role (by its enum name), with per-faction lines for roles that have none
+QUOTES = json.loads(Path(__file__).with_name("quotes.json").read_text("utf-8"))
 # what a goose's play is worth when the geese win and their MVP is picked: killing a player who is not a goose,
 # killing a goose, a correct vote, a finished task
 GOOSE_MVP_WEIGHTS = {"good_kills": 3, "bad_kills": -3, "correct_votes": 2, "tasks": 1}
@@ -75,18 +81,51 @@ def _meeting(info: dict | None, ref) -> dict | None:
     }
 
 
+def tag_phrases(p: dict, self_report_round: int = 0) -> str:
+    """What the player's highlight tags say, for a match player or a daily report record.
+
+    self_report_round is the round the player reported their own kill in, when known. Tags that describe the same
+    exit are told once."""
+    tags = p["tags"]
+    death_round = p.get("death_round", 0)
+    exit_told = any(tag in tags for tag in ("众矢之的", "冤投", "首刀", "被地图带走"))
+    if self_report_round:
+        voted_now = p.get("status") == "voted" and death_round == self_report_round
+        self_report = f"第{self_report_round}轮贼喊捉贼" + ("后被投出" if voted_now else "")
+    else:
+        self_report = "杀完人自己报警"
+    phrases = {
+        "刀王": f"连刀{p['kills']}人",
+        "神枪手": "开枪带走了坏人",
+        "火眼金睛": f"投对{p['correct_votes']}票",
+        "贼喊捉贼": self_report,
+        "误伤友军": "一刀砍向了自己人",
+        "众矢之的": f"第{death_round}轮被全场围攻" + ("，蒙冤出局" if "冤投" in tags else "投出"),
+        "冤投": f"第{death_round}轮蒙冤出局",
+        "首刀": f"第{death_round}轮遭首刀",
+        "被地图带走": f"第{death_round}轮被地图带走",
+        "任务狂魔": f"做了{p.get('tasks', 0)}个任务",
+        "话事人": f"发起了{p.get('meetings', 0)}次会议",
+        "漏网之鱼": "鸭子输了，自己活到了最后",
+        "躺赢": "最后躺赢了" if exit_told else "第1轮就出局，躺着赢了",
+        "和平鸭": "全程一刀没出" if p.get("status") == "alive" else f"直到第{death_round}轮出局都一刀没出",
+        "掉线侠": "中途掉线",
+    }
+    if "众矢之的" in tags:
+        del phrases["冤投"]
+    return "，".join(phrases[tag] for tag in tags if tag in phrases)
+
+
 def _highlight_text(p: dict, self_report_round: int) -> str:
-    parts = []
-    if "刀王" in p["tags"]:
-        parts.append(f"连刀{p['kills']}人")
-    if "贼喊捉贼" in p["tags"]:
-        voted_now = p["status"] == "voted" and p["death_round"] == self_report_round
-        parts.append(f"第{self_report_round}轮贼喊捉贼" + ("后被投出" if voted_now else ""))
-    if "冤投" in p["tags"]:
-        parts.append(f"第{p['death_round']}轮蒙冤出局")
-    if "首刀" in p["tags"]:
-        parts.append(f"第{p['death_round']}轮遭首刀")
-    return f"{p['role']}{p['nickname']}" + "，".join(parts)
+    return f"{p['role']}{p['nickname']}" + tag_phrases(p, self_report_round)
+
+
+def mvp_quote(match_id: str, player: dict) -> str:
+    """The MVP's acceptance line, picked from the role's lines (else the faction's) so a match always gets the same."""
+    lines = QUOTES["roles"].get(gd.role_key(player["role_id"])) or \
+        QUOTES["factions"].get(str(player["faction"])) or QUOTES["factions"]["0"]
+    digest = hashlib.md5(f"{match_id}:{player['uid']}".encode()).digest()
+    return lines[digest[0] % len(lines)]
 
 
 def _round_story(rnd: dict) -> str:
@@ -208,6 +247,7 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
         return f"{ref(uid)['nickname']}（{ref(uid)['role']}）" if uid in everyone else "?"
 
     rounds, deaths, self_reports, first_victim = [], {}, {}, None
+    swarmed = set()  # voted out by at least two thirds of the ballots, four or more votes
     good_kills, bad_kills = Counter(), Counter()  # a goose's kills on non-geese and on fellow geese
     for index, rnd in enumerate(raw.get("rounds") or [], 1):
         # events: everything that happened before the meeting, in order, as {kind, actor, target, label} where kind is
@@ -247,6 +287,10 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
             ejected = meeting["ejected"]
             if ejected:
                 deaths.setdefault(ejected["uid"], ("voted", index))
+                ballots = sum(vote["count"] for vote in meeting["votes"])
+                # nearly the whole table voted the same way: at least 4 votes and 80% of all ballots, skips included
+                if meeting["ejected_votes"] >= 4 and meeting["ejected_votes"] * 5 >= ballots * 4:
+                    swarmed.add(ejected["uid"])
             if ejected and ejected["uid"] == starter_uid and self_reports.get(starter_uid) == index:
                 meeting["note"] = "贼喊捉贼"
             elif ejected and ejected["faction"] == gd.GOOSE:
@@ -257,6 +301,11 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
 
     max_kills = max((p.get("kills", 0) for p in players.values()), default=0)
     max_tasks = max((p.get("tasks", 0) for p in players.values()), default=0)
+    max_correct = max((p.get("correctVotes", 0) for p in players.values()), default=0)
+    max_meetings = max((p.get("discussions", 0) for p in players.values()), default=0)
+    # a sharp eye only counts when one or two geese stand out, not when half the table voted the same way
+    sharp_eyes = [uid for uid, p in players.items()
+                  if p.get("faction") == gd.GOOSE and max_correct >= 2 and p.get("correctVotes", 0) == max_correct]
     start_ms, end_ms = raw.get("startAt") or 0, raw.get("endAt") or 0
     teams: dict[int, list[dict]] = {}
     for uid, p in players.items():
@@ -273,15 +322,23 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
             status, fate = "left", "掉线"
         else:
             status, fate = "out", "已出局"
-        tags = []
-        if max_kills >= 2 and p.get("kills", 0) == max_kills:
-            tags.append("刀王")
-        if uid in self_reports:
-            tags.append("贼喊捉贼")
-        if status == "voted" and p.get("faction") == gd.GOOSE:
-            tags.append("冤投")
-        if uid == first_victim:
-            tags.append("首刀")
+        is_goose, is_duck = p.get("faction") == gd.GOOSE, p.get("faction") == gd.DUCK
+        rules = {
+            "刀王": max_kills >= 2 and p.get("kills", 0) == max_kills,
+            "神枪手": is_goose and good_kills[uid] > 0,
+            "火眼金睛": uid in sharp_eyes and len(sharp_eyes) <= 2,
+            "贼喊捉贼": uid in self_reports,
+            "误伤友军": is_goose and bad_kills[uid] > 0,
+            "众矢之的": uid in swarmed,
+            "冤投": status == "voted" and is_goose,
+            "首刀": uid == first_victim,
+            "被地图带走": status == "env",
+            "任务狂魔": max_tasks >= 3 and p.get("tasks", 0) == max_tasks,
+            "话事人": max_meetings >= 2 and p.get("discussions", 0) == max_meetings,
+            "和平鸭": is_duck and not p.get("kills", 0) and (status == "alive" or death_round >= 3),
+            "掉线侠": bool(p.get("disconnected")),
+        }
+        tags = [tag for tag, earned in rules.items() if earned]
         # how long the player stayed in the game: deadAt for anyone who went out, the end of the match otherwise
         out_at = end_ms if status == "alive" else p.get("deadAt") or 0
         teams.setdefault(p.get("faction", 0), []).append({
@@ -308,6 +365,14 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
     team_ids = [f for f in TEAM_ORDER if f in teams] + sorted(f for f in teams if f not in TEAM_ORDER)
     everyone_view = [p for f in team_ids for p in teams[f]]
     _settle_shared_roles(everyone_view)
+    ducks_lost = not any(p["win"] for p in everyone_view if p["faction"] == gd.DUCK)
+    for p in everyone_view:
+        # these two depend on who won, which is only settled now
+        if p["faction"] == gd.DUCK and p["alive"] and ducks_lost:
+            p["tags"].append("漏网之鱼")
+        if p["win"] and not p["alive"] and p["death_round"] == 1:
+            p["tags"].append("躺赢")
+        p["tags"].sort(key=TAG_ORDER.index)
     winners = [p for p in everyone_view if p["win"]]
     # the record names the winning side by a role id: 1 for the geese, 2 for the ducks, else the neutral role that won.
     # Lovers are a side of their own whatever the record says.
@@ -349,6 +414,8 @@ def parse_match(raw: dict, highlight_uids=()) -> dict:
     highlights = [{"player": p, "text": _highlight_text(p, self_reports.get(p["uid"], 0))} for p in tagged]
     start = time.localtime((raw.get("startAt") or 0) / 1000)
     mvps = _mvps(side, winners)
+    for mvp in mvps:
+        mvp["quote"] = mvp_quote(raw.get("matchId") or "", mvp)
 
     return {
         "match_id": raw.get("matchId") or "",
@@ -393,6 +460,7 @@ def match_text(view: dict) -> str:
     for mvp in view["mvps"]:
         lines.append(f"🏅 本局MVP：{mvp['nickname']}（{mvp['role']}）｜{mvp['basis']}｜"
                      + " ".join(f"{s['label']}{s['value']}" for s in mvp["stats"]))
+        lines.append(f"💬 获奖感言：「{mvp['quote']}」")
     for team in view["teams"]:
         lines.append("")
         lines.append(f"【{team['name']}】{len(team['players'])}人" + ("　胜" if team["win"] else ""))

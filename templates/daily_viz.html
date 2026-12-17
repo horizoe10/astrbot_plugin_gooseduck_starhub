@@ -45,68 +45,33 @@ body {
 .sh { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .sh h2 { position: relative; padding-left: 13px; font-weight: 900; font-size: 18px; line-height: 1.3; }
 .sh h2::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 5px; border-radius: 3px; background: var(--gold); }
-.legend { display: flex; align-items: center; gap: 12px; margin-left: auto; font-size: 12px; color: var(--muted); }
-.legend span { display: flex; align-items: center; gap: 5px; }
-.legend i { width: 12px; height: 12px; border-radius: 4px; background: var(--fc); }
-.legend i.lost { background: var(--track); box-shadow: inset 0 -3px 0 var(--faint); }
-.legend i.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
 
-/* match by match: a bar for each match (height = length, colour = winner), then one row of results per player */
-.mx + .mx { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--line); }
-.mr { display: grid; grid-template-columns: 104px repeat(var(--n), 1fr); align-items: center; }
-.mr .lab { padding-right: 8px; font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mr .lab.note { font-weight: 600; font-size: 12px; color: var(--faint); align-self: end; padding-bottom: 2px; }
-.bars { height: 62px; align-items: end; }
-.bars .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-.bars .col b { font-family: var(--axis); font-weight: 600; font-size: 12px; line-height: 1.2; color: var(--muted); }
-.bars .col i { width: 64%; max-width: 22px; min-height: 4px; border-radius: 5px 5px 0 0; background: var(--fc); }
-.times { margin-bottom: 4px; border-top: 2px solid var(--axis-line); }
-.times .t { padding-top: 3px; text-align: center; font-family: var(--axis); font-weight: 600; font-size: 12px; color: var(--muted); }
-.mr.pl { height: 31px; }
-.mr.pl + .mr.pl { border-top: 1px solid var(--track); }
-.cell { display: flex; align-items: center; justify-content: center; }
-.cell .r { position: relative; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 8px; background: var(--fc); }
-.cell .r.lost { background: var(--track); box-shadow: inset 0 -3px 0 var(--fc); }
-.cell .r.lost .av { filter: grayscale(1); opacity: .5; }
-/* this match made the highlights */
-.cell .r u { position: absolute; top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--card); }
-.cell .gap { width: 4px; height: 4px; border-radius: 50%; background: #2c3556; }
-
-/* standings */
-.lb { display: grid; grid-template-columns: 26px 150px minmax(0, 1fr) 118px 60px 64px 60px; column-gap: 12px; align-items: center; }
-.lb.hd { padding-bottom: 6px; font-size: 12px; color: var(--faint); }
-.lb.row { padding: 6px 0; border-top: 1px solid var(--line); }
-.rk { font-family: var(--num); font-weight: 900; font-size: 20px; text-align: center; color: var(--faint); }
-.row.first .rk { color: var(--gold); }
-.who { display: flex; align-items: center; gap: 9px; min-width: 0; }
-.who div { min-width: 0; }
-.who b { display: block; font-weight: 800; font-size: 14.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.who span { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wr .top { display: flex; align-items: center; gap: 10px; }
-.wr .top b { flex: none; min-width: 48px; font-family: var(--num); font-weight: 900; font-size: 22px; line-height: 1.1; }
-.wr .top b small { font-size: 13px; }
-.wr .top .track { flex: 1; margin-top: 0; }
-.wr > span { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .track { height: 8px; margin-top: 5px; border-radius: 4px; background: var(--track); overflow: hidden; }
 .track i { display: block; height: 100%; border-radius: 4px; background: var(--bar); }
-.row.first .wr .track i { background: var(--gold); }
-.split { display: flex; gap: 2px; height: 12px; border-radius: 6px; overflow: hidden; }
-.split i { background: var(--fc); }
-.split-l { display: flex; gap: 8px; margin-top: 4px; font-size: 12px; font-weight: 700; white-space: nowrap; }
-.split-l span { color: var(--fc); }
-.mt b { display: block; font-family: var(--num); font-weight: 800; font-size: 16px; line-height: 1.2; }
-.mt b small { font-size: 12px; }
-.mt b.na { color: var(--faint); }
-.mt .track { height: 5px; margin-top: 4px; }
-.mt .track i { background: var(--mc, var(--bar)); }
 
-/* awards */
-.aw { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.aw > div { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px 10px 10px; border-radius: 16px; background: var(--page); box-shadow: inset 0 0 0 1px var(--line); }
-.aw .at { min-width: 0; }
-.aw .at span { display: inline-block; padding: 0 8px; border-radius: 6px; font-weight: 900; font-size: 12px; line-height: 19px; color: #0b1020; background: var(--ac, var(--ink)); }
-.aw .at b { display: block; margin-top: 2px; font-weight: 800; font-size: 14px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.aw .at em { display: block; font-style: normal; font-family: var(--num); font-weight: 800; font-size: 15px; line-height: 1.25; color: var(--ac, var(--ink)); white-space: nowrap; }
+/* awards: a podium per award, first place in the middle */
+.aw { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.award { position: relative; padding: 13px 14px 0; border-radius: 18px; overflow: hidden;
+  background: radial-gradient(ellipse 70% 60% at 50% 0%, color-mix(in srgb, var(--ac) 22%, transparent), transparent 75%), var(--page);
+  box-shadow: inset 0 0 0 1px var(--line), inset 0 3px 0 var(--ac); }
+.award .ah { display: flex; align-items: baseline; gap: 8px; }
+.award .ah b { font-weight: 900; font-size: 19px; line-height: 1.3; color: var(--ac); }
+.award .ah span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.podium { display: grid; grid-template-columns: 1fr 1.12fr 1fr; align-items: end; gap: 6px; margin-top: 6px; }
+.step { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.step .pa { position: relative; margin-bottom: 5px; }
+.step .pa .av { box-shadow: 0 0 0 3px var(--mc), 0 0 0 5px var(--page); }
+.step .pa img.cup { position: absolute; right: -10px; bottom: -4px; width: 24px; height: 24px; filter: drop-shadow(0 2px 0 var(--page)); }
+.step .pn { max-width: 100%; font-weight: 800; font-size: 13.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.step.s1 .pn { font-size: 15px; }
+.step .pv { font-style: normal; font-family: var(--num); font-weight: 800; font-size: 14px; line-height: 1.3; color: var(--ac); white-space: nowrap; }
+.step.s1 .pv { font-size: 17px; }
+.step .block { align-self: stretch; display: flex; align-items: flex-start; justify-content: center; margin-top: 6px; padding-top: 2px; border-radius: 9px 9px 0 0;
+  font-family: var(--num); font-weight: 900; font-size: 17px; line-height: 1.2; color: rgba(11, 16, 32, .78);
+  background: linear-gradient(180deg, var(--mc), color-mix(in srgb, var(--mc) 55%, var(--page))); }
+.step.s1 { --mc: #ffc93c; } .step.s2 { --mc: #c6cfe4; } .step.s3 { --mc: #d9925a; }
+.step.s1 .block { height: 50px; font-size: 22px; } .step.s2 .block { height: 34px; } .step.s3 .block { height: 24px; font-size: 15px; line-height: 1.3; }
+.step.empty .block { background: var(--track); color: var(--faint); }
 .a-mvp { --ac: var(--gold); } .a-kills { --ac: var(--duck); } .a-streak { --ac: #ff8a3d; } .a-votes { --ac: var(--goose); } .a-survival { --ac: #2fd08f; } .a-wronged { --ac: var(--neutral); }
 
 /* three small charts */
@@ -142,9 +107,12 @@ body {
 .hl .tx { min-width: 0; }
 .hl .l1 { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .hl .l1 b { font-weight: 800; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hl .tg { flex: none; padding: 0 6px; border-radius: 5px; font-weight: 900; font-size: 12px; line-height: 18px; color: #fff; background: var(--tc); }
+.hl .tg { flex: none; padding: 0 6px; border-radius: 5px; font-weight: 900; font-size: 12px; line-height: 18px; color: #0b1020; background: var(--tc, var(--muted)); }
 .hl .l2 { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.t刀王 { --tc: var(--duck); } .t贼喊捉贼 { --tc: var(--neutral); } .t冤投 { --tc: var(--goose); } .t首刀 { --tc: #ff8a3d; }
+.t刀王 { --tc: #ff6b6b; } .t神枪手 { --tc: #7fe3ff; } .t火眼金睛 { --tc: #ffd23f; } .t贼喊捉贼 { --tc: #ff9fe3; }
+.t误伤友军 { --tc: #ff8f6b; } .t众矢之的 { --tc: #ffe08a; } .t冤投 { --tc: #9fc4ff; } .t首刀 { --tc: #ffab4d; } .t被地图带走 { --tc: #ffc27a; }
+.t任务狂魔 { --tc: #8fffb4; } .t话事人 { --tc: #c9a8ff; } .t漏网之鱼 { --tc: #7ee8d6; } .t躺赢 { --tc: #ffd0e6; } .t和平鸭 { --tc: #c4f08a; }
+.t掉线侠 { --tc: #b9bdd0; }
 .more { margin-top: 10px; font-size: 12px; color: var(--muted); text-align: center; }
 .foot { display: flex; justify-content: space-between; margin-top: 12px; padding: 0 6px; font-size: 12px; color: var(--faint); }
 </style>
@@ -181,53 +149,26 @@ body {
 </header>
 
 {% if d.matches %}
-{% set longest = [d.matches | map(attribute='duration_ms') | max, 1] | max %}
-{% set columns = [[d.matches | length, 20] | min, 12] | max %}
-<section class="card">
- <div class="sh"><h2>逐局战况</h2>
-  <div class="legend"><span class="f1"><i></i>鹅</span><span class="f2"><i></i>鸭</span><span class="f3"><i></i>中立</span><span><i style="background: var(--muted)"></i>实心为胜</span><span><i class="lost"></i>底线为负</span><span><i class="dot"></i>有高光</span></div>
- </div>
- {% for band in d.matches | batch(20) %}
- <div class="mx" style="--n: {{ columns }}">
-  <div class="mr bars"><div class="lab note">时长（分）· 胜方</div>
-   {% for m in band %}<div class="col w{{ m.winning_faction if m.winning_faction in [1, 2, 3] else 0 }}"><b>{{ (m.duration_ms / 60000) | round | int }}</b><i style="height: {{ (m.duration_ms / longest * 44) | round | int }}px"></i></div>{% endfor %}
-  </div>
-  <div class="mr times"><div class="lab note">开局时间</div>{% for m in band %}<div class="t">{{ m.time }}</div>{% endfor %}</div>
-  {% for p in d.players %}
-  <div class="mr pl"><div class="lab">{{ p.nickname }}</div>
-   {% for m in band %}
-   {% set e = m.entries | selectattr('uid', 'equalto', p.uid) | first %}
-   <div class="cell">{% if e %}<span class="r f{{ e.faction if e.faction in [1, 2, 3] else 0 }}{% if not e.win %} lost{% endif %}">{{ av(e.role_id, e.role, 22, e.faction) }}{% if e.tags %}<u></u>{% endif %}</span>{% else %}<i class="gap"></i>{% endif %}</div>
-   {% endfor %}
-  </div>
-  {% endfor %}
- </div>
- {% endfor %}
-</section>
-
-<section class="card">
- <div class="sh"><h2>群友战绩</h2></div>
- {% set most_kills = [d.players | map(attribute='kills') | max, 1] | max %}
- <div class="lb hd"><span></span><span>玩家</span><span>胜率</span><span>阵营场次</span><span>击杀</span><span>投票准确</span><span>存活率</span></div>
- {% for p in d.players %}
- <div class="lb row{% if loop.first %} first{% endif %}">
-  <div class="rk">{{ p.rank }}</div>
-  <div class="who">{{ av(p.top_role.role_id, p.top_role.role, 32) }}<div><b>{{ p.nickname }}</b><span>常用 {{ p.top_role.role }}</span></div></div>
-  <div class="wr"><div class="top"><b>{{ p.win_rate }}<small>%</small></b><div class="track"><i style="width: {{ p.win_rate }}%"></i></div></div><span>{{ p.wins }} 胜 {{ p.losses }} 负{% if p.best_streak >= 2 %} · 最长 {{ p.best_streak }} 连胜{% endif %}</span></div>
-  <div><div class="split">{% for f in p.factions %}<i class="{{ {'goose': 'f1', 'duck': 'f2', 'neutral': 'f3'}[f.key] }}" style="flex: {{ f.matches }}"></i>{% endfor %}</div>
-   <div class="split-l">{% for f in p.factions %}<span class="{{ {'goose': 'f1', 'duck': 'f2', 'neutral': 'f3'}[f.key] }}">{{ f.name }}{{ f.matches }}</span>{% endfor %}</div></div>
-  <div class="mt" style="--mc: var(--duck)"><b>{{ p.kills }}</b><div class="track"><i style="width: {{ (p.kills / most_kills * 100) | round | int }}%"></i></div></div>
-  <div class="mt" style="--mc: var(--goose)">{% if p.vote_accuracy is not none %}<b>{{ p.vote_accuracy }}<small>%</small></b><div class="track"><i style="width: {{ p.vote_accuracy }}%"></i></div>{% else %}<b class="na">–</b><div class="track"></div>{% endif %}</div>
-  <div class="mt" style="--mc: #2fd08f"><b>{{ p.survival_rate }}<small>%</small></b><div class="track"><i style="width: {{ p.survival_rate }}%"></i></div></div>
- </div>
- {% endfor %}
-</section>
-
 <section class="card">
  <div class="sh"><h2>今日奖项</h2></div>
  <div class="aw">
   {% for a in d.awards %}
-  <div class="a-{{ a.key }}">{{ av(a.player.top_role.role_id, a.player.top_role.role, 44) }}<div class="at"><span>{{ a.title }}</span><b>{{ a.player.nickname }}</b><em>{{ a.value }}</em></div></div>
+  <div class="award a-{{ a.key }}">
+   <div class="ah"><b>{{ a.title }}</b><span>{{ a.ranked_by }}</span></div>
+   <div class="podium">
+    {% for i in [1, 0, 2] %}
+    {% set place = a.podium[i] if i < a.podium | length else none %}
+    <div class="step s{{ i + 1 }}{% if not place %} empty{% endif %}">
+     {% if place %}
+     <div class="pa">{{ av(place.player.top_role.role_id, place.player.top_role.role, 50 if i == 0 else 38) }}{% if i == 0 and ui.trophy %}<img class="cup" src="{{ ui.trophy }}" alt="">{% endif %}</div>
+     <b class="pn">{{ place.player.nickname }}</b>
+     <em class="pv">{{ place.value }}</em>
+     {% endif %}
+     <div class="block">{{ i + 1 }}</div>
+    </div>
+    {% endfor %}
+   </div>
+  </div>
   {% endfor %}
  </div>
 </section>

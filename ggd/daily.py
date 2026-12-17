@@ -6,9 +6,21 @@ import time
 from collections import Counter
 
 from . import gamedata as gd
-from .match import WEEKDAYS, duration, local_time
+from .match import WEEKDAYS, duration, local_time, tag_phrases
 
 FACTIONS = [(gd.GOOSE, "goose"), (gd.DUCK, "duck"), (gd.NEUTRAL, "neutral")]
+PODIUM_SIZE = 3
+# key, title, what is ranked, the player's value, how it reads, the least value that places,
+# the fewest matches a player needs for a rate to count
+AWARDS = [
+    ("mvp", "今日MVP", "综合战绩", lambda p: p["score"], lambda p: f"{p['matches']}战{p['wins']}胜", 1, 1),
+    ("kills", "刀王", "单日击杀", lambda p: p["kills"], lambda p: f"{p['kills']}刀", 3, 1),
+    ("streak", "连胜王", "最长连胜", lambda p: p["best_streak"], lambda p: f"{p['best_streak']}连胜", 3, 1),
+    ("votes", "神投手", "投票准确率", lambda p: p["vote_accuracy"] or 0, lambda p: f"{p['vote_accuracy']}%", 60, 3),
+    ("survival", "苟王", "存活率", lambda p: p["survival_rate"], lambda p: f"{p['survival_rate']}%", 50, 3),
+    ("wronged", "最冤", "被冤投次数", lambda p: p["tag_counts"].get("冤投", 0),
+     lambda p: f"{p['tag_counts'].get('冤投', 0)}次", 1, 1),
+]
 
 
 def _votes_cast(view: dict) -> Counter:
@@ -43,6 +55,7 @@ def match_records(view: dict, uids=None) -> list[dict]:
                 "winning_faction": view["winning_faction"], "winner_short": view["winner_short"],
                 "role": p["role_id"], "faction": p["faction"], "win": p["win"], "kills": p["kills"],
                 "correct_votes": p["correct_votes"], "voting_accuracy": accuracy,
+                "tasks": p["tasks"], "meetings": p["meetings"],
                 "status": p["status"], "death_round": p["death_round"], "tags": p["tags"],
             })
     return records
@@ -59,19 +72,6 @@ def _longest_win_streak(results) -> int:
 def _hours_minutes(ms: int) -> str:
     minutes = ms // 60000
     return f"{minutes // 60}小时{minutes % 60:02d}分" if minutes >= 60 else f"{minutes}分钟"
-
-
-def _highlight_text(r: dict) -> str:
-    parts = []
-    if "刀王" in r["tags"]:
-        parts.append(f"连刀{r['kills']}人")
-    if "贼喊捉贼" in r["tags"]:
-        parts.append("贼喊捉贼")
-    if "冤投" in r["tags"]:
-        parts.append(f"第{r['death_round']}轮被冤投出局")
-    if "首刀" in r["tags"]:
-        parts.append("第1轮遭首刀")
-    return "，".join(parts)
 
 
 def _player_summary(uid: str, rs: list[dict]) -> dict:
@@ -110,32 +110,18 @@ def _player_summary(uid: str, rs: list[dict]) -> dict:
 
 
 def _awards(players: list[dict]) -> list[dict]:
-    if not players:
-        return []
+    """The day's awards, each with up to three placed players ("podium"), best first.
 
-    def leader(value, minimum):
-        top = max(players, key=lambda p: value(p) or 0)
-        return top if (value(top) or 0) >= minimum else None
-
-    mvp = players[0]
-    awards = [{"key": "mvp", "title": "今日MVP", "player": mvp, "value": f"{mvp['matches']}战{mvp['wins']}胜",
-               "sentence": f"{mvp['nickname']}{mvp['matches']}战{mvp['wins']}胜，拿下今日MVP"}]
-    if killer := leader(lambda p: p["kills"], 3):
-        awards.append({"key": "kills", "title": "刀王", "player": killer, "value": f"{killer['kills']}刀",
-                       "sentence": f"{killer['nickname']}单日{killer['kills']}刀登上刀王"})
-    if streaker := leader(lambda p: p["best_streak"], 3):
-        awards.append({"key": "streak", "title": "连胜王", "player": streaker, "value": f"{streaker['best_streak']}连胜",
-                       "sentence": f"{streaker['nickname']}打出{streaker['best_streak']}连胜"})
-    if voter := leader(lambda p: p["vote_accuracy"] if p["matches"] >= 3 else None, 60):
-        awards.append({"key": "votes", "title": "神投手", "player": voter, "value": f"准确率{voter['vote_accuracy']}%",
-                       "sentence": f"{voter['nickname']}投票准确率{voter['vote_accuracy']}%"})
-    if survivor := leader(lambda p: p["survival_rate"] if p["matches"] >= 3 else None, 50):
-        awards.append({"key": "survival", "title": "苟王", "player": survivor, "value": f"存活率{survivor['survival_rate']}%",
-                       "sentence": f"{survivor['nickname']}{survivor['survival_rate']}%的对局活到了最后"})
-    if wronged := leader(lambda p: p["tag_counts"].get("冤投", 0), 1):
-        count = wronged["tag_counts"]["冤投"]
-        awards.append({"key": "wronged", "title": "最冤", "player": wronged, "value": f"被冤投{count}次",
-                       "sentence": f"{wronged['nickname']}今天被冤投{count}次"})
+    players come ranked by the MVP score, so equal values keep that order. "player" and "value" repeat the
+    winner's entry."""
+    awards = []
+    for key, title, ranked_by, value, value_text, minimum, min_matches in AWARDS:
+        eligible = [p for p in players if p["matches"] >= min_matches and value(p) >= minimum]
+        podium = [{"player": p, "value": value_text(p)}
+                  for p in sorted(eligible, key=value, reverse=True)[:PODIUM_SIZE]]
+        if podium:
+            awards.append({"key": key, "title": title, "ranked_by": ranked_by, "podium": podium,
+                           "player": podium[0]["player"], "value": podium[0]["value"]})
     return awards
 
 
@@ -170,7 +156,7 @@ def build_daily(records: list[dict], day_start_ms: int) -> dict:
     highlights = [{"time": local_time(r["start_at"], "%H:%M"), "match_id": r["match_id"], "map": gd.map_name(r["map"]),
                    "mode": gd.mode_name(r["mode"]), "nickname": r["nickname"], "role_id": r["role"],
                    "role": gd.role_name(r["role"]), "faction": r["faction"], "win": r["win"], "tags": r["tags"],
-                   "text": _highlight_text(r)}
+                   "text": tag_phrases(r)}
                   for r in records if r["tags"]]
 
     factions = []
@@ -202,8 +188,7 @@ def build_daily(records: list[dict], day_start_ms: int) -> dict:
         "play_time": _hours_minutes(sum(m["duration_ms"] for m in match_list)),
         "players": players,
         "awards": awards,
-        "headline": awards[0]["sentence"] if awards else "今天没有对局",
-        "subheads": [a["sentence"] for a in awards[1:]],
+        "headline": f"{awards[0]['player']['nickname']}{awards[0]['value']}，拿下今日MVP" if awards else "今天没有对局",
         "highlights": highlights,
         "matches": match_list,
         "maps": [{"map_id": map_id, "name": gd.map_name(map_id), "count": n}
@@ -225,14 +210,10 @@ def daily_text(daily: dict) -> str:
              f"{len(daily['players'])}名玩家｜击杀{daily['kills']}｜{daily['play_time']}"]
     if daily["awards"]:
         lines.append("")
-        lines.extend(f"🏅 {a['title']}：{a['player']['nickname']}（{a['value']}）" for a in daily["awards"])
-    if daily["players"]:
-        lines.append("")
-        lines.append("📊 群友战绩")
-    for p in daily["players"]:
-        accuracy = f" 投票准确{p['vote_accuracy']}%" if p["vote_accuracy"] is not None else ""
-        lines.append(f"{p['rank']}. {p['nickname']} {p['matches']}场{p['wins']}胜 胜率{p['win_rate']}% "
-                     f"击杀{p['kills']}{accuracy}")
+        for a in daily["awards"]:
+            podium = " · ".join(f"{'🥇🥈🥉'[i]}{place['player']['nickname']} {place['value']}"
+                                for i, place in enumerate(a["podium"]))
+            lines.append(f"🏅 {a['title']}（{a['ranked_by']}）：{podium}")
     if daily["highlights"]:
         lines.append("")
         lines.append("✨ 高光时刻")

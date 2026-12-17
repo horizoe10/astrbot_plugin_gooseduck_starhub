@@ -8,12 +8,12 @@
 
 AstrBot 插件 · 星枢系列
 
-![version](https://img.shields.io/badge/version-1.2.1-FFD23F)
+![version](https://img.shields.io/badge/version-1.3.0-FFD23F)
 ![AstrBot](https://img.shields.io/badge/AstrBot-%E2%89%A54.30-0AC8B9)
 ![python](https://img.shields.io/badge/python-%E2%89%A53.10-3776AB)
 ![data](https://img.shields.io/badge/data-gaggle.fun-6FD3FF)
 
-🎬 电影感结算卡 · 🏅 本局MVP · 🔥 地形杀 · 📣 拉铃喇叭 · ⭐ 任务之星 · 📰 每日数据日报 · 🔔 新对局推送
+🎬 电影感结算卡 · 🏅 本局MVP · 💬 获奖感言 · 🏷️ 高光标签 · 🔥 地形杀 · 📣 拉铃喇叭 · ⭐ 任务之星 · 📰 每日数据日报 · 🔔 新对局推送
 
 </div>
 
@@ -23,15 +23,19 @@ AstrBot 插件 · 星枢系列
 
 <table>
   <tr>
-    <td width="20%" align="center" valign="top"><b>鹅阵营胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-goose-v120.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-goose-v120.jpg" width="155" alt="鹅阵营胜利"></a></td>
-    <td width="20%" align="center" valign="top"><b>鸭阵营胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-duck-v120.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-duck-v120.jpg" width="155" alt="鸭阵营胜利"></a></td>
-    <td width="20%" align="center" valign="top"><b>恋人胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-lovers-v120.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-lovers-v120.jpg" width="155" alt="恋人胜利"></a></td>
-    <td width="20%" align="center" valign="top"><b>秃鹫胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-vulture-v120.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-vulture-v120.jpg" width="155" alt="秃鹫胜利"></a></td>
-    <td width="20%" align="center" valign="top"><b>每日日报</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-v121.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-v121.jpg" width="155" alt="每日日报"></a></td>
+    <td width="20%" align="center" valign="top"><b>鹅阵营胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-goose-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-goose-v130.jpg" width="155" alt="鹅阵营胜利"></a></td>
+    <td width="20%" align="center" valign="top"><b>鸭阵营胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-duck-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-duck-v130.jpg" width="155" alt="鸭阵营胜利"></a></td>
+    <td width="20%" align="center" valign="top"><b>恋人胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-lovers-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-lovers-v130.jpg" width="155" alt="恋人胜利"></a></td>
+    <td width="20%" align="center" valign="top"><b>秃鹫胜利</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-vulture-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-vulture-v130.jpg" width="155" alt="秃鹫胜利"></a></td>
+    <td width="20%" align="center" valign="top"><b>每日日报</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-v130.jpg" width="155" alt="每日日报"></a></td>
   </tr>
   <tr>
-    <td colspan="3" align="center" valign="top"><b>玩家卡 · MVP 金框 · 任务之星 · 地形杀结局</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-players-v120.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-players-v120.jpg" width="420" alt="玩家卡"></a></td>
-    <td colspan="2" align="center" valign="top"><b>投票记录 · 拉铃喇叭 · 技能事件 · 出局结果</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-rounds-v120.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-rounds-v120.jpg" width="300" alt="投票记录"></a></td>
+    <td colspan="3" align="center" valign="top"><b>玩家卡 · MVP 金框 · 任务之星 · 地形杀结局</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-players-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-players-v130.jpg" width="420" alt="玩家卡"></a></td>
+    <td colspan="2" align="center" valign="top"><b>投票记录 · 拉铃喇叭 · 技能事件 · 出局结果</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-rounds-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-rounds-v130.jpg" width="300" alt="投票记录"></a></td>
+  </tr>
+  <tr>
+    <td colspan="3" align="center" valign="top"><b>本局MVP · 获奖感言 · 高光标签</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-mvp-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/match-mvp-v130.jpg" width="420" alt="本局MVP"></a></td>
+    <td colspan="2" align="center" valign="top"><b>今日奖项 · 前三名领奖台</b><br><a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-awards-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/daily-awards-v130.jpg" width="300" alt="今日奖项"></a></td>
   </tr>
 </table>
 
@@ -42,7 +46,8 @@ AstrBot 插件 · 星枢系列
 | | 对局 | | 账号与推送 |
 |:---:|---|:---:|---|
 | 🎬 | 结算卡：地图原画做宽银幕头图，按胜方调色 | 🔗 | 绑定多个 Gaggle 账号（邮箱密码或登录令牌） |
-| 🏅 | 本局MVP：只从胜利玩家里选，恋人获胜双人并列 | 📊 | 战绩总览和最近 10 场，按序号查看详情 |
+| 🏅 | 本局MVP：只从胜利玩家里选，恋人获胜双人并列，附一句获奖感言 | 📊 | 战绩总览和最近 10 场，按序号查看详情 |
+| 🏷️ | 15 种高光标签：刀王、神枪手、冤投、躺赢、和平鸭等 | | |
 | 🧑‍🤝‍🧑 | 阵营与玩家卡：角色、正确投票、击杀、任务、结局 | 🔔 | 订阅后新对局结束即推送到群或私聊 |
 | 🔥 | 地形杀：地狱火、吊灯、气闸门、哥斯拉等 20 多种 | 📰 | 每日数据日报，到点自动推送 |
 | 📣 | 每轮发起会议的人带小喇叭，区分拉铃和报告 | 🔍 | 群里发对局链接或对局 ID 自动解析 |
@@ -90,11 +95,28 @@ flowchart LR
 
 恋人获胜时两名恋人都算胜利。决斗呆呆鸟获胜时只算最后被投出的那只胜利。
 
+MVP 卡下方有一句获奖感言，按 MVP 的角色从预设文案里选。73 个角色各有 10 句，没有专属文案的新角色用所在阵营的 10 句。同一场对局每次查看都是同一句。
+
+### 高光标签
+
+玩家卡上显示前两个标签，高光栏列出带标签的全部玩家和对应事迹，例如「警长单纯敏感又脆弱开枪带走了坏人，第2轮蒙冤出局」。
+
+| 标签 | 条件 | 标签 | 条件 |
+|---|---|---|---|
+| 🔪 刀王 | 击杀全场最多，至少 2 刀 | 🔫 神枪手 | 鹅开刀带走了非鹅玩家 |
+| 👁️ 火眼金睛 | 正确投票全场最多的鹅，至少 2 票，超过 2 人并列时不发 | 🎭 贼喊捉贼 | 杀人后自己报告尸体 |
+| 💥 误伤友军 | 鹅开刀杀了鹅 | 🎯 众矢之的 | 被投出时至少 4 票，且占全部选票（含弃票）的 80% |
+| 😢 冤投 | 鹅被投出 | 🩸 首刀 | 本局第一个被杀 |
+| 🔥 被地图带走 | 死于地形杀 | 🧰 任务狂魔 | 任务全场最多，至少 3 个 |
+| 📣 话事人 | 发起会议全场最多，至少 2 次 | 🐟 漏网之鱼 | 鸭阵营输了，自己活到最后 |
+| 🛌 躺赢 | 第 1 轮就出局，最后赢了 | 🕊️ 和平鸭 | 鸭阵营一刀没出，活到最后或撑过第 2 轮 |
+| 📴 掉线侠 | 中途掉线 | | |
+
 ### 胜方配色
 
 卡片底色跟着胜方走，中立角色按官方图标外环色各有一套配色。
 
-<a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/themes-v120.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/themes-v120.jpg" alt="15 种胜方配色"></a>
+<a href="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/themes-v130.jpg"><img src="https://gcore.jsdelivr.net/gh/horizoe10/astrbot_plugin_gooseduck_starhub@main/docs/preview/themes-v130.jpg" alt="15 种胜方配色"></a>
 
 | 胜方 | 色调 | 胜方 | 色调 |
 |---|---|---|---|
@@ -131,13 +153,11 @@ flowchart LR
 | 模块 | 内容 |
 |---|---|
 | 🗂️ 页眉 | 当天最常玩地图的原画、今日MVP、对局数和各阵营胜场、参与玩家、击杀、游戏时长 |
-| 📊 逐局战况 | 每局一根柱子（高度是时长，颜色是胜方），房间里每名玩家一行角色格，实心为胜，金点表示有高光 |
-| 🏆 群友战绩 | 胜率条、阵营场次分段条、击杀、投票准确率、存活率 |
-| 🎖️ 今日奖项 | 今日MVP · 刀王 · 连胜王 · 神投手 · 苟王 · 最冤 |
+| 🎖️ 今日奖项 | 今日MVP · 刀王 · 连胜王 · 神投手 · 苟王 · 最冤，每项一座领奖台，最多 3 人，冠军居中带奖杯 |
 | 🍩 阵营胜率 | 鹅、鸭、中立三个环形图 |
 | ⏰ 开黑时段 | 按小时的对局数柱状图，最忙的时段标金色 |
 | 🗺️ 地图 | 地图原画缩略图和对局数条形图 |
-| ✨ 高光时刻 | 刀王、贼喊捉贼、冤投、首刀，最多 10 条 |
+| ✨ 高光时刻 | 当天带高光标签的玩家，每条显示前两个标签，最多 10 条 |
 
 日报统计的是订阅账号所在房间里的全部玩家，群房里的群友不用每人都绑定账号。一天从「日报分日时间」算到第二天同一时间，凌晨的对局算进前一天。投票准确率只算鹅阵营，是正确投票数占投给玩家的票数（弃票不算）的比例。机器人在到点后停机超过 12 小时的那天不再补推。
 
@@ -219,6 +239,7 @@ main.py               AstrBot 入口：指令 · 自动解析 · 轮询推送 ·
 ggd/                  核心包（不依赖 AstrBot）
   gaggle.py                 gaggle.fun 接口：对局文件 · Firebase 登录 · 对局列表
   match.py                  对局解析：阵营 · MVP · 地形杀 · 技能事件 · 票型 · 文字战报
+  quotes.json               MVP 获奖感言：每个角色 10 句，另有各阵营 10 句兜底
   daily.py                  日报统计与文字版
   render.py                 本地浏览器渲染与素材内嵌
   store.py                  绑定账号 · 订阅 · 推送队列 · 日报数据
@@ -236,6 +257,7 @@ logo.png              插件 LOGO
 - 🔥 地形杀只用马拉德庄园楼上的地狱火验证过，其他地图的事件格式按同样规则解析
 - 🧪 中立、恋人、决斗呆呆鸟的胜负规则来自官网前端代码，还没有真实对局验证
 - 🎭 技能事件只验证过网红的死亡警告，其余事件用官方事件名显示
+- 💬 获奖感言是预设文案，大部分角色还没在真实对局里当过 MVP
 - 📒 日报只统计订阅后机器人自动检查到的对局，绑定之前的对局和手动查询的对局不计入。订阅账号都没参加的对局也不计入
 - 🗂️ 对局详情官方只保留一年
 - 🆕 游戏新增角色后需要重新生成 `ggd/gamedata.json`，否则新角色显示英文名
