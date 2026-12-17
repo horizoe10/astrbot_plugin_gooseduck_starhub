@@ -21,7 +21,7 @@ from .ggd.cards import stats_data
 from .ggd.daily import build_daily, daily_text, match_records
 from .ggd.gaggle import GaggleClient, GaggleError, LoginExpired, find_match_ids
 from .ggd.match import match_text, parse_match, stats_text
-from .ggd.render import CardRenderer
+from .ggd.render import CardRenderer, screenshot_options
 from .ggd.store import SEEN_LIMIT, Store
 
 PLUGIN_NAME = "astrbot_plugin_gooseduck_starhub"
@@ -166,7 +166,7 @@ class GgdStatsPlugin(Star):
             return Comp.Image.fromFileSystem(str(await self.renderer.screenshot(html, name)))
         except Exception as exc:
             logger.warning(f"[ggd] 本地浏览器渲染失败，改用 AstrBot 文转图：{exc}")
-        options = {"full_page": True, "type": "jpeg", "quality": 85}
+        options = screenshot_options(name, quality=85)
         ref = await self.html_render(html, {}, return_url=False, options=options, umo=umo)
         return Comp.Image.fromURL(ref) if ref.startswith("http") else Comp.Image.fromFileSystem(ref)
 

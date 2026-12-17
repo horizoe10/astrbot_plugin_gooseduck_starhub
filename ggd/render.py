@@ -1,4 +1,4 @@
-"""Render the card templates (templates/*.html) to JPEG images with a local headless browser.
+"""Render the card templates to JPEG or transparent PNG with a local headless browser.
 
 Playwright drives the Edge or Chrome already installed on the machine, falling back to Playwright's own Chromium.
 Everything a card shows is inlined as data URIs, so the page needs no network access.
@@ -48,6 +48,12 @@ def _stroke(radius, color, points):
         f"{radius*math.cos(math.tau*i/points):.3f}em {radius*math.sin(math.tau*i/points):.3f}em 0 {color}"
         for i in range(points)
     )
+
+
+def screenshot_options(name: str, quality: int = JPEG_QUALITY) -> dict:
+    if name in NOTICES:
+        return {"full_page": True, "type": "png", "omit_background": True}
+    return {"full_page": True, "type": "jpeg", "quality": quality}
 
 
 class CardRenderer:
@@ -163,13 +169,16 @@ class CardRenderer:
                 page.set_default_timeout(RENDER_TIMEOUT_MS)
                 await page.set_content(html, wait_until="load")
                 await page.evaluate("document.fonts.ready")
-                out = self.out_dir / f"{name}-{int(time.time() * 1000)}.jpg"
-                await page.screenshot(path=str(out), full_page=True, type="jpeg", quality=JPEG_QUALITY)
+                options = screenshot_options(name)
+                extension = "png" if options["type"] == "png" else "jpg"
+                out = self.out_dir / f"{name}-{int(time.time() * 1000)}.{extension}"
+                await page.screenshot(path=str(out), **options)
             finally:
                 await page.close()
-        for old in self.out_dir.glob("*.jpg"):
-            if time.time() - old.stat().st_mtime > KEEP_RENDERS_SECONDS:
-                old.unlink(missing_ok=True)
+        for pattern in ("*.jpg", "*.png"):
+            for old in self.out_dir.glob(pattern):
+                if time.time() - old.stat().st_mtime > KEEP_RENDERS_SECONDS:
+                    old.unlink(missing_ok=True)
         return out
 
     async def close(self) -> None:

@@ -180,9 +180,10 @@ footer { margin-top: 18px; padding: 12px 0 16px; font-size: 13px; }
 .next-example { margin:8px 0; font-size:15px; color:var(--soft); }
 .after .cmd { margin-top:8px; background:#233652; }
 
+body:has(> .notice) { background:transparent; }
 .notice {
-  padding:18px 26px 21px; border-radius:24px; height:221px; border:2px solid #050c19;
-  background-color:#111d31; box-shadow:var(--raised); --wash:#182842;
+  padding:20px 28px 23px; border-radius:24px;
+  background-color:#111d31; --wash:#182842;
 }
 .notice .art { inset:0 0 0 auto; width:65%; --crop:var(--focus); mask-image:linear-gradient(to right,transparent,#000 53%); }
 .notice::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#14243a 0%,#14243adc 45%,#12203308 89%),
