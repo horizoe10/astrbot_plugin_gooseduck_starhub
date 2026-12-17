@@ -202,15 +202,13 @@ class GgdStatsPlugin(Star):
         return [Comp.Plain(daily_text(daily))]
 
     def _report_hour(self) -> int:
-        return min(23, max(0, int(self.config.get("daily_report_hour", 6))))
+        return min(23, max(0, int(self.config.get("daily_report_hour", 0))))
 
     def _day_start(self, when: float) -> int:
-        """Start (ms) of the report day containing the given time (seconds). A report day runs from
-        daily_report_hour to the same hour the next day, so late-night matches count for the evening they began."""
-        hour = self._report_hour()
-        shifted = time.localtime(when - hour * 3600)
-        midnight = time.mktime((shifted.tm_year, shifted.tm_mon, shifted.tm_mday, 0, 0, 0, 0, 0, -1))
-        return int((midnight + hour * 3600) * 1000)
+        """Start (ms) of the calendar day (00:00 local time) containing the given time (seconds)."""
+        local = time.localtime(when)
+        midnight = time.mktime((local.tm_year, local.tm_mon, local.tm_mday, 0, 0, 0, 0, 0, -1))
+        return int(midnight * 1000)
 
     async def _match_reply(self, event: AstrMessageEvent, match_id: str, file_name: str, highlight: set[str]):
         try:
@@ -288,7 +286,7 @@ class GgdStatsPlugin(Star):
         elif date:
             year = int(date.group(1) or time.localtime().tm_year)
             midnight = time.mktime((year, int(date.group(2)), int(date.group(3)), 0, 0, 0, 0, 0, -1))
-            day_start = int((midnight + self._report_hour() * 3600) * 1000)
+            day_start = int(midnight * 1000)
         elif word != "今天":
             yield self._text(event, "用法：/鹅鸭杀 日报 [今天|昨天|月-日]，例如 /鹅鸭杀 日报 12-16")
             return
@@ -574,12 +572,15 @@ class GgdStatsPlugin(Star):
                 self.store.queue(umo, match_id, uids)
 
     async def _push_daily(self) -> None:
-        """Once a report day is over, send its report to every session whose accounts played that day."""
-        day_start = self._day_start(time.time()) - DAY_MS
-        if not self.config.get("daily_report", True) or self.store.data["daily_last"] >= day_start:
+        """At daily_report_hour each day, send the previous calendar day's report to every active session."""
+        now = time.time()
+        today_start = self._day_start(now)
+        push_at = today_start + self._report_hour() * 3600 * 1000
+        day_start = today_start - DAY_MS
+        if not self.config.get("daily_report", True) or now * 1000 < push_at or self.store.data["daily_last"] >= day_start:
             return
         self.store.data["daily_last"] = day_start
-        if time.time() * 1000 - (day_start + DAY_MS) > DAILY_LATE_MS:
+        if now * 1000 - push_at > DAILY_LATE_MS:
             self.store.save()
             return
         key = f"{DAILY_PREFIX}{day_start}"
